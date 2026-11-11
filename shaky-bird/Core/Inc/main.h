@@ -59,6 +59,7 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define BlueButtonInterrupt_Pin GPIO_PIN_13
 #define BlueButtonInterrupt_GPIO_Port GPIOC
+#define BlueButtonInterrupt_EXTI_IRQn EXTI15_10_IRQn
 #define LED2_Pin GPIO_PIN_5
 #define LED2_GPIO_Port GPIOA
 #define LED1_Pin GPIO_PIN_14

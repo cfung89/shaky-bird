@@ -90,7 +90,7 @@ main-build: shaky-bird.elf secondary-outputs
 
 # Tool invocations
 shaky-bird.elf shaky-bird.map: $(OBJS) $(USER_OBJS) /home/qiuyu/projects/shaky-bird/shaky-bird/STM32L4S5VITX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "shaky-bird.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/home/qiuyu/projects/shaky-bird/shaky-bird/STM32L4S5VITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="shaky-bird.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
+	arm-none-eabi-gcc -o "shaky-bird.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/home/qiuyu/projects/shaky-bird/shaky-bird/STM32L4S5VITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="shaky-bird.map" -Wl,--gc-sections -static -L"/home/qiuyu/projects/shaky-bird/shaky-bird/Core/Lib" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

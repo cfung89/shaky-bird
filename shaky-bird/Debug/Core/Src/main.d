@@ -50,7 +50,12 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h \
  ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h \
- ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
+ ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h \
+ ../Core/Inc/arm_math.h ../Drivers/CMSIS/Include/cmsis_compiler.h \
+ ../Core/Inc/stm32l4s5i_iot01_accelero.h ../Core/Inc/stm32l4s5i_iot01.h \
+ ../Core/Inc/../../Drivers/Components/lsm6dsl/lsm6dsl.h \
+ ../Core/Inc/../../Drivers/Components/lsm6dsl/../Common/accelero.h \
+ ../Core/Inc/../../Drivers/Components/lsm6dsl/../Common/gyro.h
 ../Core/Inc/main.h:
 ../Drivers/STM32L4xx_HAL_Driver/Inc/stm32l4xx_hal.h:
 ../Core/Inc/stm32l4xx_hal_conf.h:
@@ -104,3 +109,10 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h:
 ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h:
+../Core/Inc/arm_math.h:
+../Drivers/CMSIS/Include/cmsis_compiler.h:
+../Core/Inc/stm32l4s5i_iot01_accelero.h:
+../Core/Inc/stm32l4s5i_iot01.h:
+../Core/Inc/../../Drivers/Components/lsm6dsl/lsm6dsl.h:
+../Core/Inc/../../Drivers/Components/lsm6dsl/../Common/accelero.h:
+../Core/Inc/../../Drivers/Components/lsm6dsl/../Common/gyro.h:
