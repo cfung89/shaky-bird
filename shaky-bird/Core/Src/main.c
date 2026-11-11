@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "arm_math.h"
+#include "shakybird.h"
 #include "stm32l4s5i_iot01_accelero.h"
 #include "stm32l4xx_hal_gpio.h"
 #include <stdbool.h>
@@ -39,14 +40,6 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
-// CMSIS-DSP
-#define ARM_MATH_CM4
-
-// Period value, in ms, for TIM2.
-#define TIMER2_PERIOD 100
-// Max length of data to send through async USART2.
-#define MAX_LEN 50
 
 /* USER CODE END PD */
 
@@ -88,14 +81,35 @@ void ErrorTaskStart(void const *argument);
 
 /* USER CODE BEGIN PFP */
 
-// Callback function for button press interrupts. For this project, check
-// against GPIO_PIN_13 and GPIOC, since the blue button is PC13
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin);
-
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+// This section includes implementation of function signatures from shakybird.h
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) { return; }
+
+int kalman_c(kalman_state *self, float measurement) {
+  if (!isfinite(measurement) || !is_kstate_finite(self)) {
+    return 1;
+  }
+  float new_p = self->p + self->q;
+  float denominator = new_p + self->r;
+  if (denominator == 0.0f) {
+    return 1;
+  }
+  float new_k = new_p / denominator;
+  float new_x = self->x + new_k * (measurement - self->x);
+  new_p = (1 - new_k) * new_p;
+
+  if (!isfinite(new_x) || !isfinite(new_p) || !isfinite(new_k)) {
+    return 1;
+  }
+  self->p = new_p;
+  self->x = new_x;
+  self->k = new_k;
+  return 0;
+}
 
 /* USER CODE END 0 */
 
