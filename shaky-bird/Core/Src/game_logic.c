@@ -3,7 +3,7 @@
 #include "game_logic.h"
 
 void game_loop_start(void) {
-    for(;;) {
+    for (;;) {
         osDelay(100);
     }
 }
