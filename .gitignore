@@ -51,4 +51,5 @@ TouchGFX/simulator/msvs/.vs
 *.bak
 
 compile_commands.json
+.cache/
 .pio/

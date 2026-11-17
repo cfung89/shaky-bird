@@ -23,13 +23,19 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "arm_math.h"
-#include "shakybird.h"
 #include "stm32l4s5i_iot01_accelero.h"
 #include "stm32l4xx_hal_gpio.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+#include "audio.h"
+#include "display.h"
+#include "game_logic.h"
+#include "sensor.h"
+#include "shakybird.h"
 
 /* USER CODE END Includes */
 
@@ -85,32 +91,7 @@ void ErrorTaskStart(void const *argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-// This section includes implementation of function signatures from shakybird.h
-
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) { return; }
-
-int kalman_c(kalman_state *self, float measurement) {
-  if (!isfinite(measurement) || !is_kstate_finite(self)) {
-    return 1;
-  }
-  float new_p = self->p + self->q;
-  float denominator = new_p + self->r;
-  if (denominator == 0.0f) {
-    return 1;
-  }
-  float new_k = new_p / denominator;
-  float new_x = self->x + new_k * (measurement - self->x);
-  new_p = (1 - new_k) * new_p;
-
-  if (!isfinite(new_x) || !isfinite(new_p) || !isfinite(new_k)) {
-    return 1;
-  }
-  self->p = new_p;
-  self->x = new_x;
-  self->k = new_k;
-  return 0;
-}
-
 /* USER CODE END 0 */
 
 /**
@@ -163,7 +144,11 @@ int main(void) {
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  /* add queues, ... */
+  error_t err = sensor_queue_init();
+  if (err != OK) {
+    error_callback(err);
+    exit(err);
+  }
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -501,10 +486,7 @@ void LogicTaskStart(void const *argument) {
 /* USER CODE END Header_SensorTaskStart */
 void SensorTaskStart(void const *argument) {
   /* USER CODE BEGIN SensorTaskStart */
-  /* Infinite loop */
-  for (;;) {
-    osDelay(1);
-  }
+  poll_sensor();
   /* USER CODE END SensorTaskStart */
 }
 
