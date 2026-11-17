@@ -14,13 +14,13 @@ extern "C" {
 // against GPIO_PIN_13 and GPIOC, since the blue button is PC13
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin);
 
-typedef enum error_t {
-  ERROR = -1, // generic error
-  OK,
-  ERROR_NO_INIT, // Cannot initialize
-} error_t;
+typedef enum sb_error_t {
+  SB_ERROR = -1, // generic error
+  SB_OK,
+  SB_ERROR_NO_INIT, // cannot initialize
+} sb_error_t;
 
-void error_callback(error_t err);
+void error_callback(sb_error_t err);
 
 #ifdef __cplusplus
 }

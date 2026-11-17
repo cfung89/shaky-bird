@@ -12,7 +12,7 @@ extern "C" {
 #include "shakybird.h"
 
 // Helper for KalmanFilter. Error checking
-#define _is_kstate_finite(kstate)                                               \
+#define _is_kstate_finite(kstate)                                              \
   (isfinite(kstate->q) && isfinite(kstate->r) && isfinite(kstate->x) &&        \
    isfinite(kstate->p) && isfinite(kstate->k))
 
@@ -34,10 +34,10 @@ typedef struct {
   uint32_t timestamp;
 } sensor_data_t;
 
-error_t poll_sensor(void);
+sb_error_t poll_sensor(void);
 
 extern QueueHandle_t sensor_queue;
-error_t sensor_queue_init(void);
+sb_error_t sensor_queue_init(void);
 
 #ifdef __cplusplus
 }

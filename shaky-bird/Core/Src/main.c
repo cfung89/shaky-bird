@@ -144,8 +144,8 @@ int main(void) {
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  error_t err = sensor_queue_init();
-  if (err != OK) {
+  sb_error_t err = sensor_queue_init();
+  if (err != SB_OK) {
     error_callback(err);
     exit(err);
   }
