@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "arm_math.h"
+#include "game_logic.h"
 #include "stm32l4s5i_iot01_accelero.h"
 #include "stm32l4xx_hal_gpio.h"
 #include <stdbool.h>
@@ -31,9 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "audio.h"
 #include "display.h"
-#include "game_logic.h"
 #include "sensor.h"
 #include "shakybird.h"
 
@@ -471,9 +470,7 @@ static void MX_GPIO_Init(void) {
 void LogicTaskStart(void const *argument) {
   /* USER CODE BEGIN 5 */
   /* Infinite loop */
-  for (;;) {
-    osDelay(1);
-  }
+  game_loop_start();
   /* USER CODE END 5 */
 }
 

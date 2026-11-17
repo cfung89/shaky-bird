@@ -34,7 +34,7 @@ typedef struct {
   uint32_t timestamp;
 } sensor_data_t;
 
-sb_error_t poll_sensor(void);
+void poll_sensor(void);
 
 extern QueueHandle_t sensor_queue;
 sb_error_t sensor_queue_init(void);

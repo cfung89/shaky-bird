@@ -4,7 +4,7 @@
 #include "sensor.h"
 #include "shakybird.h"
 
-sb_error_t poll_sensor(void) {
+void poll_sensor(void) {
   for (;;) {
     osDelay(100);
   }
