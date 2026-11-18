@@ -90,7 +90,10 @@ void ErrorTaskStart(void const *argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+// TODO: write the callbacks
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) { return; }
+
+void error_callback(sb_error_t err) { return; }
 /* USER CODE END 0 */
 
 /**

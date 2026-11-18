@@ -142,12 +142,13 @@ extern "C" {
  * @brief  MX25R6435F Registers
  */
 /* Status Register */
-#define MX25R6435F_SR_WIP ((uint8_t)0x01)  /*!< Write in progress */
-#define MX25R6435F_SR_WEL ((uint8_t)0x02)  /*!< Write enable latch */
-#define MX25R6435F_SR_BP ((uint8_t)0x3C)   /*!< Block protect */
-#define MX25R6435F_SR_QE ((uint8_t)0x40)   /*!< Quad enable */
-#define MX25R6435F_SR_SRWD ((uint8_t)0x80) /*!< Status register write disable  \
-                                            */
+#define MX25R6435F_SR_WIP ((uint8_t)0x01) /*!< Write in progress */
+#define MX25R6435F_SR_WEL ((uint8_t)0x02) /*!< Write enable latch */
+#define MX25R6435F_SR_BP ((uint8_t)0x3C)  /*!< Block protect */
+#define MX25R6435F_SR_QE ((uint8_t)0x40)  /*!< Quad enable */
+#define MX25R6435F_SR_SRWD                                                     \
+    ((uint8_t)0x80) /*!< Status register write disable                         \
+                     */
 
 /* Configuration Register 1 */
 #define MX25R6435F_CR1_TB ((uint8_t)0x08) /*!< Top / bottom */

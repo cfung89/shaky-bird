@@ -94,8 +94,9 @@ extern "C" {
 #define LSM303C_INT2_DURATION_A                                                \
     0x37 /* Interrupt 2 DURATION register acceleration */
 
-#define LSM303C_CLICK_CFG_A 0x38 /* Click configuration Register acceleration  \
-                                  */
+#define LSM303C_CLICK_CFG_A                                                    \
+    0x38 /* Click configuration Register acceleration                          \
+          */
 #define LSM303C_CLICK_SOURCE_A 0x39 /* Click 2 source Register acceleration */
 #define LSM303C_CLICK_THS_A 0x3A /* Click 2 Threshold register acceleration */
 
@@ -148,14 +149,18 @@ extern "C" {
 #define LSM303C_ACC_ODR_OFF ((uint8_t)0x00)   /*!< Output Data Rate powerdown */
 #define LSM303C_ACC_ODR_10_HZ ((uint8_t)0x10) /*!< Output Data Rate = 10 Hz */
 #define LSM303C_ACC_ODR_50_HZ ((uint8_t)0x20) /*!< Output Data Rate = 50 Hz */
-#define LSM303C_ACC_ODR_100_HZ ((uint8_t)0x30) /*!< Output Data Rate = 100 Hz  \
-                                                */
-#define LSM303C_ACC_ODR_200_HZ ((uint8_t)0x40) /*!< Output Data Rate = 200 Hz  \
-                                                */
-#define LSM303C_ACC_ODR_400_HZ ((uint8_t)0x50) /*!< Output Data Rate = 400 Hz  \
-                                                */
-#define LSM303C_ACC_ODR_800_HZ ((uint8_t)0x60) /*!< Output Data Rate = 800 Hz  \
-                                                */
+#define LSM303C_ACC_ODR_100_HZ                                                 \
+    ((uint8_t)0x30) /*!< Output Data Rate = 100 Hz                             \
+                     */
+#define LSM303C_ACC_ODR_200_HZ                                                 \
+    ((uint8_t)0x40) /*!< Output Data Rate = 200 Hz                             \
+                     */
+#define LSM303C_ACC_ODR_400_HZ                                                 \
+    ((uint8_t)0x50) /*!< Output Data Rate = 400 Hz                             \
+                     */
+#define LSM303C_ACC_ODR_800_HZ                                                 \
+    ((uint8_t)0x60) /*!< Output Data Rate = 800 Hz                             \
+                     */
 /**
  * @}
  */
@@ -324,10 +329,12 @@ extern "C" {
     ((uint8_t)0x00) /*!< OR combination of enabled IRQs */
 #define LSM303C_AND_COMBINATION                                                \
     ((uint8_t)0x80) /*!< AND combination of enabled IRQs */
-#define LSM303C_MOV_RECOGNITION ((uint8_t)0x40) /*!< 6D movement recognition   \
-                                                 */
-#define LSM303C_POS_RECOGNITION ((uint8_t)0xC0) /*!< 6D position recognition   \
-                                                 */
+#define LSM303C_MOV_RECOGNITION                                                \
+    ((uint8_t)0x40) /*!< 6D movement recognition                               \
+                     */
+#define LSM303C_POS_RECOGNITION                                                \
+    ((uint8_t)0xC0) /*!< 6D position recognition                               \
+                     */
 /**
  * @}
  */
@@ -379,8 +386,9 @@ extern "C" {
 /** @defgroup Mag_Temperature_Sensor
  * @{
  */
-#define LSM303C_MAG_TEMPSENSOR_ENABLE ((uint8_t)0x80) /*!< Temp sensor Enable  \
-                                                       */
+#define LSM303C_MAG_TEMPSENSOR_ENABLE                                          \
+    ((uint8_t)0x80) /*!< Temp sensor Enable                                    \
+                     */
 #define LSM303C_MAG_TEMPSENSOR_DISABLE                                         \
     ((uint8_t)0x00) /*!< Temp sensor Disable */
 /**
@@ -434,8 +442,9 @@ extern "C" {
  * @{
  */
 #define LSM303C_MAG_FS_DEFAULT ((uint8_t)0x00 << 5)
-#define LSM303C_MAG_FS_16_GA ((uint8_t)0x03 << 5) /*!< Full scale = ±16 Gauss  \
-                                                   */
+#define LSM303C_MAG_FS_16_GA                                                   \
+    ((uint8_t)0x03 << 5) /*!< Full scale = ±16 Gauss                           \
+                          */
 /**
  * @}
  */
@@ -564,9 +573,10 @@ extern "C" {
  */
 #define LSM303C_CONTINUOUS_CONVERSION                                          \
     ((uint8_t)0x00) /*!< Continuous-Conversion Mode */
-#define LSM303C_SINGLE_CONVERSION ((uint8_t)0x01) /*!< Single-Conversion Mode  \
-                                                   */
-#define LSM303C_SLEEP ((uint8_t)0x02)             /*!< Sleep Mode */
+#define LSM303C_SINGLE_CONVERSION                                              \
+    ((uint8_t)0x01)                   /*!< Single-Conversion Mode              \
+                                       */
+#define LSM303C_SLEEP ((uint8_t)0x02) /*!< Sleep Mode */
 /**
  * @}
  */

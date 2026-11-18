@@ -861,8 +861,9 @@ typedef struct {
 /** @defgroup RCCEx_CRS_SynchroSource RCCEx CRS SynchroSource
  * @{
  */
-#define RCC_CRS_SYNC_SOURCE_GPIO 0x00000000U /*!< Synchro Signal source GPIO   \
-                                              */
+#define RCC_CRS_SYNC_SOURCE_GPIO                                               \
+    0x00000000U /*!< Synchro Signal source GPIO                                \
+                 */
 #define RCC_CRS_SYNC_SOURCE_LSE                                                \
     CRS_CFGR_SYNCSRC_0 /*!< Synchro Signal source LSE */
 #define RCC_CRS_SYNC_SOURCE_USB                                                \
@@ -876,10 +877,12 @@ typedef struct {
  */
 #define RCC_CRS_SYNC_DIV1                                                      \
     0x00000000U /*!< Synchro Signal not divided (default) */
-#define RCC_CRS_SYNC_DIV2 CRS_CFGR_SYNCDIV_0 /*!< Synchro Signal divided by 2  \
-                                              */
-#define RCC_CRS_SYNC_DIV4 CRS_CFGR_SYNCDIV_1 /*!< Synchro Signal divided by 4  \
-                                              */
+#define RCC_CRS_SYNC_DIV2                                                      \
+    CRS_CFGR_SYNCDIV_0 /*!< Synchro Signal divided by 2                        \
+                        */
+#define RCC_CRS_SYNC_DIV4                                                      \
+    CRS_CFGR_SYNCDIV_1 /*!< Synchro Signal divided by 4                        \
+                        */
 #define RCC_CRS_SYNC_DIV8                                                      \
     (CRS_CFGR_SYNCDIV_1 |                                                      \
      CRS_CFGR_SYNCDIV_0) /*!< Synchro Signal divided by 8 */
@@ -935,14 +938,14 @@ typedef struct {
 #if defined(STM32L412xx) || defined(STM32L422xx)
 #define RCC_CRS_HSI48CALIBRATION_DEFAULT                                       \
     0x00000040U /*!< The default value is 64, which corresponds to the middle  \
-                   of the trimming interval. The trimming step is specified in                                             \
-                   the product datasheet. A higher TRIM value corresponds to a                                                              \
+                   of the trimming interval. The trimming step is specified in \
+                   the product datasheet. A higher TRIM value corresponds to a \
                    higher output frequency */
 #else
 #define RCC_CRS_HSI48CALIBRATION_DEFAULT                                       \
     0x00000020U /*!< The default value is 32, which corresponds to the middle  \
-                   of the trimming interval. The trimming step is specified in                                             \
-                   the product datasheet. A higher TRIM value corresponds to a                                                              \
+                   of the trimming interval. The trimming step is specified in \
+                   the product datasheet. A higher TRIM value corresponds to a \
                    higher output frequency */
 #endif
 /**

@@ -75,8 +75,9 @@ extern "C" {
 #define LIS3MDL_MAG_INT_THS_H 0x33
 
 /* Mag Temperature Sensor Control*/
-#define LIS3MDL_MAG_TEMPSENSOR_ENABLE ((uint8_t)0x80) /*!< Temp sensor Enable  \
-                                                       */
+#define LIS3MDL_MAG_TEMPSENSOR_ENABLE                                          \
+    ((uint8_t)0x80) /*!< Temp sensor Enable                                    \
+                     */
 #define LIS3MDL_MAG_TEMPSENSOR_DISABLE                                         \
     ((uint8_t)0x00) /*!< Temp sensor Disable */
 

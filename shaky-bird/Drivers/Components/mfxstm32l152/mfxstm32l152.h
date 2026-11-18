@@ -180,8 +180,9 @@ typedef struct {
  */
 #define MFXSTM32L152_IRQ_TS_OVF                                                \
     ((uint8_t)0x80) /* TouchScreen FIFO Overflow irq*/
-#define MFXSTM32L152_IRQ_TS_FULL ((uint8_t)0x40) /* TouchScreen FIFO Full      \
-                                                    irq*/
+#define MFXSTM32L152_IRQ_TS_FULL                                               \
+    ((uint8_t)0x40) /* TouchScreen FIFO Full                                   \
+                       irq*/
 #define MFXSTM32L152_IRQ_TS_TH                                                 \
     ((uint8_t)0x20) /* TouchScreen FIFO threshold triggered irq*/
 #define MFXSTM32L152_IRQ_TS_NE                                                 \
@@ -277,16 +278,18 @@ typedef struct {
                                                                * @brief  GPIO IRQ_GPI_PENDING1/2/3 (R): irq occurs
                                                                */
 #define MFXSTM32L152_REG_ADR_IRQ_GPI_PENDING1 ((uint8_t)0x0C) /* gpio [0:7] */
-#define MFXSTM32L152_REG_ADR_IRQ_GPI_PENDING2 ((uint8_t)0x0D) /* gpio [8:15]   \
-                                                               */
-#define MFXSTM32L152_REG_ADR_IRQ_GPI_PENDING3 ((uint8_t)0x0E) /* agpio [0:7]   \
-                                                               */
-                                                              /**
-                                                               * @brief  GPIO IRQ_GPI_ACK1/2/3 (W): Write (1) to acknowledge IRQ event
-                                                               */
-#define MFXSTM32L152_REG_ADR_IRQ_GPI_ACK1 ((uint8_t)0x54)     /* gpio [0:7] */
-#define MFXSTM32L152_REG_ADR_IRQ_GPI_ACK2 ((uint8_t)0x55)     /* gpio [8:15] */
-#define MFXSTM32L152_REG_ADR_IRQ_GPI_ACK3 ((uint8_t)0x56)     /* agpio [0:7] */
+#define MFXSTM32L152_REG_ADR_IRQ_GPI_PENDING2                                  \
+    ((uint8_t)0x0D) /* gpio [8:15]                                             \
+                     */
+#define MFXSTM32L152_REG_ADR_IRQ_GPI_PENDING3                                  \
+    ((uint8_t)0x0E)                                       /* agpio [0:7]       \
+                                                           */
+                                                          /**
+                                                           * @brief  GPIO IRQ_GPI_ACK1/2/3 (W): Write (1) to acknowledge IRQ event
+                                                           */
+#define MFXSTM32L152_REG_ADR_IRQ_GPI_ACK1 ((uint8_t)0x54) /* gpio [0:7] */
+#define MFXSTM32L152_REG_ADR_IRQ_GPI_ACK2 ((uint8_t)0x55) /* gpio [8:15] */
+#define MFXSTM32L152_REG_ADR_IRQ_GPI_ACK3 ((uint8_t)0x56) /* agpio [0:7] */
 
 /**
  * @brief  GPIO: IO Pins definition

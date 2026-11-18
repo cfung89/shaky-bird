@@ -25,7 +25,7 @@ typedef struct {
 } _kalman_state;
 
 // Main function for kalman filter.
-int _kalman(_kalman_state *self, float measurement);
+sb_error_t _kalman(_kalman_state *self, float measurement);
 
 typedef struct {
     int16_t x;

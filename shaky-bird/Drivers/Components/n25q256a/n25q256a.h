@@ -191,8 +191,9 @@ extern "C" {
 #define N25Q256A_NVCR_QUAB ((uint16_t)0x0008) /*!< Quad I/O protocol */
 #define N25Q256A_NVCR_RH ((uint16_t)0x0010)   /*!< Reset/hold */
 #define N25Q256A_NVCR_ODS ((uint16_t)0x01C0)  /*!< Output driver strength */
-#define N25Q256A_NVCR_XIP ((uint16_t)0x0E00)  /*!< XIP mode at power-on reset  \
-                                               */
+#define N25Q256A_NVCR_XIP                                                      \
+    ((uint16_t)0x0E00) /*!< XIP mode at power-on reset                         \
+                        */
 #define N25Q256A_NVCR_NB_DUMMY                                                 \
     ((uint16_t)0xF000) /*!< Number of dummy clock cycles */
 
@@ -223,8 +224,9 @@ extern "C" {
 #define N25Q256A_FSR_PGERR ((uint8_t)0x10) /*!< Program error */
 #define N25Q256A_FSR_ERERR ((uint8_t)0x20) /*!< Erase error */
 #define N25Q256A_FSR_ERSUS ((uint8_t)0x40) /*!< Erase operation suspended */
-#define N25Q256A_FSR_READY ((uint8_t)0x80) /*!< Ready or command in progress   \
-                                            */
+#define N25Q256A_FSR_READY                                                     \
+    ((uint8_t)0x80) /*!< Ready or command in progress                          \
+                     */
 
 /**
  * @}

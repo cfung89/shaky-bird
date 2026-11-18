@@ -66,11 +66,10 @@ typedef struct {
                              addressing mode is selected This parameter can be a
                              7-bit address. */
 
-    uint32_t
-        OwnAddress2Masks; /*!< Specifies the acknowledge mask address second
-                             device own address if dual addressing mode is
-                             selected. This parameter can be a value of @ref
-                             I2C_OWN_ADDRESS2_MASKS */
+    uint32_t OwnAddress2Masks; /*!< Specifies the acknowledge mask address
+                                  second device own address if dual addressing
+                                  mode is selected. This parameter can be a
+                                  value of @ref I2C_OWN_ADDRESS2_MASKS */
 
     uint32_t GeneralCallMode; /*!< Specifies if general call mode is selected.
                                    This parameter can be a value of @ref
@@ -118,7 +117,7 @@ typedef enum {
                                              Transmission process is ongoing */
     HAL_I2C_STATE_BUSY_RX_LISTEN = 0x2AU, /*!< Address Listen Mode and Data
                                              Reception process is ongoing */
-    HAL_I2C_STATE_ABORT = 0x60U,          /*!< Abort user request ongoing          */
+    HAL_I2C_STATE_ABORT = 0x60U, /*!< Abort user request ongoing          */
 
 } HAL_I2C_StateTypeDef;
 

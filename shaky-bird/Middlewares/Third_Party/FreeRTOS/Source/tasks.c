@@ -145,7 +145,7 @@ state task. */
         }                                                                      \
                                                                                \
         /* listGET_OWNER_OF_NEXT_ENTRY indexes through the list, so the tasks  \
-        of the	same priority get an equal share of the processor time. */                \
+        of the	same priority get an equal share of the processor time. */      \
         listGET_OWNER_OF_NEXT_ENTRY(pxCurrentTCB,                              \
                                     &(pxReadyTasksLists[uxTopPriority]));      \
         uxTopReadyPriority = uxTopPriority;                                    \
@@ -4326,8 +4326,8 @@ void vTaskGetRunTimeStats(char *pcWriteBuffer) {
          * through a call to vTaskGetRunTimeStats().
          */
 
-            /* Make sure the write buffer does not contain a string. */
-            *pcWriteBuffer = (char)0x00;
+        /* Make sure the write buffer does not contain a string. */
+        *pcWriteBuffer = (char)0x00;
 
     /* Take a snapshot of the number of tasks in case it changes while this
     function is executing. */

@@ -57,24 +57,25 @@ extern "C" {
 #define MAG_I2C_ADDRESS 0x3C
 
 /* Acceleration Registers */
-#define LSM303DLHC_WHO_AM_I_ADDR 0x0F   /* device identification register */
-#define LSM303DLHC_CTRL_REG1_A 0x20     /* Control register 1 acceleration */
-#define LSM303DLHC_CTRL_REG2_A 0x21     /* Control register 2 acceleration */
-#define LSM303DLHC_CTRL_REG3_A 0x22     /* Control register 3 acceleration */
-#define LSM303DLHC_CTRL_REG4_A 0x23     /* Control register 4 acceleration */
-#define LSM303DLHC_CTRL_REG5_A 0x24     /* Control register 5 acceleration */
-#define LSM303DLHC_CTRL_REG6_A 0x25     /* Control register 6 acceleration */
-#define LSM303DLHC_REFERENCE_A 0x26     /* Reference register acceleration */
-#define LSM303DLHC_STATUS_REG_A 0x27    /* Status register acceleration */
-#define LSM303DLHC_OUT_X_L_A 0x28       /* Output Register X acceleration */
-#define LSM303DLHC_OUT_X_H_A 0x29       /* Output Register X acceleration */
-#define LSM303DLHC_OUT_Y_L_A 0x2A       /* Output Register Y acceleration */
-#define LSM303DLHC_OUT_Y_H_A 0x2B       /* Output Register Y acceleration */
-#define LSM303DLHC_OUT_Z_L_A 0x2C       /* Output Register Z acceleration */
-#define LSM303DLHC_OUT_Z_H_A 0x2D       /* Output Register Z acceleration */
-#define LSM303DLHC_FIFO_CTRL_REG_A 0x2E /* Fifo control Register acceleration  \
-                                         */
-#define LSM303DLHC_FIFO_SRC_REG_A 0x2F  /* Fifo src Register acceleration */
+#define LSM303DLHC_WHO_AM_I_ADDR 0x0F /* device identification register */
+#define LSM303DLHC_CTRL_REG1_A 0x20   /* Control register 1 acceleration */
+#define LSM303DLHC_CTRL_REG2_A 0x21   /* Control register 2 acceleration */
+#define LSM303DLHC_CTRL_REG3_A 0x22   /* Control register 3 acceleration */
+#define LSM303DLHC_CTRL_REG4_A 0x23   /* Control register 4 acceleration */
+#define LSM303DLHC_CTRL_REG5_A 0x24   /* Control register 5 acceleration */
+#define LSM303DLHC_CTRL_REG6_A 0x25   /* Control register 6 acceleration */
+#define LSM303DLHC_REFERENCE_A 0x26   /* Reference register acceleration */
+#define LSM303DLHC_STATUS_REG_A 0x27  /* Status register acceleration */
+#define LSM303DLHC_OUT_X_L_A 0x28     /* Output Register X acceleration */
+#define LSM303DLHC_OUT_X_H_A 0x29     /* Output Register X acceleration */
+#define LSM303DLHC_OUT_Y_L_A 0x2A     /* Output Register Y acceleration */
+#define LSM303DLHC_OUT_Y_H_A 0x2B     /* Output Register Y acceleration */
+#define LSM303DLHC_OUT_Z_L_A 0x2C     /* Output Register Z acceleration */
+#define LSM303DLHC_OUT_Z_H_A 0x2D     /* Output Register Z acceleration */
+#define LSM303DLHC_FIFO_CTRL_REG_A                                             \
+    0x2E                               /* Fifo control Register acceleration   \
+                                        */
+#define LSM303DLHC_FIFO_SRC_REG_A 0x2F /* Fifo src Register acceleration */
 
 #define LSM303DLHC_INT1_CFG_A                                                  \
     0x30 /* Interrupt 1 configuration Register acceleration */
@@ -101,10 +102,11 @@ extern "C" {
 #define LSM303DLHC_CLICK_THS_A                                                 \
     0x3A /* Click 2 Threshold register acceleration */
 
-#define LSM303DLHC_TIME_LIMIT_A 0x3B   /* Time Limit Register acceleration */
-#define LSM303DLHC_TIME_LATENCY_A 0x3C /* Time Latency Register acceleration   \
-                                        */
-#define LSM303DLHC_TIME_WINDOW_A 0x3D  /* Time window register acceleration */
+#define LSM303DLHC_TIME_LIMIT_A 0x3B /* Time Limit Register acceleration */
+#define LSM303DLHC_TIME_LATENCY_A                                              \
+    0x3C                              /* Time Latency Register acceleration    \
+                                       */
+#define LSM303DLHC_TIME_WINDOW_A 0x3D /* Time window register acceleration */
 
 /* Magnetic field Registers */
 #define LSM303DLHC_CRA_REG_M 0x00 /* Control register A magnetic field */
@@ -143,16 +145,19 @@ extern "C" {
 /** @defgroup Acc_OutPut_DataRate_Selection
  * @{
  */
-#define LSM303DLHC_ODR_1_HZ ((uint8_t)0x10)   /*!< Output Data Rate = 1 Hz */
-#define LSM303DLHC_ODR_10_HZ ((uint8_t)0x20)  /*!< Output Data Rate = 10 Hz */
-#define LSM303DLHC_ODR_25_HZ ((uint8_t)0x30)  /*!< Output Data Rate = 25 Hz */
-#define LSM303DLHC_ODR_50_HZ ((uint8_t)0x40)  /*!< Output Data Rate = 50 Hz */
-#define LSM303DLHC_ODR_100_HZ ((uint8_t)0x50) /*!< Output Data Rate = 100 Hz   \
-                                               */
-#define LSM303DLHC_ODR_200_HZ ((uint8_t)0x60) /*!< Output Data Rate = 200 Hz   \
-                                               */
-#define LSM303DLHC_ODR_400_HZ ((uint8_t)0x70) /*!< Output Data Rate = 400 Hz   \
-                                               */
+#define LSM303DLHC_ODR_1_HZ ((uint8_t)0x10)  /*!< Output Data Rate = 1 Hz */
+#define LSM303DLHC_ODR_10_HZ ((uint8_t)0x20) /*!< Output Data Rate = 10 Hz */
+#define LSM303DLHC_ODR_25_HZ ((uint8_t)0x30) /*!< Output Data Rate = 25 Hz */
+#define LSM303DLHC_ODR_50_HZ ((uint8_t)0x40) /*!< Output Data Rate = 50 Hz */
+#define LSM303DLHC_ODR_100_HZ                                                  \
+    ((uint8_t)0x50) /*!< Output Data Rate = 100 Hz                             \
+                     */
+#define LSM303DLHC_ODR_200_HZ                                                  \
+    ((uint8_t)0x60) /*!< Output Data Rate = 200 Hz                             \
+                     */
+#define LSM303DLHC_ODR_400_HZ                                                  \
+    ((uint8_t)0x70) /*!< Output Data Rate = 400 Hz                             \
+                     */
 #define LSM303DLHC_ODR_1620_HZ_LP                                              \
     ((uint8_t)0x80) /*!< Output Data Rate = 1620 Hz only in Low Power Mode */
 #define LSM303DLHC_ODR_1344_HZ                                                 \
@@ -393,17 +398,20 @@ extern "C" {
  * @{
  */
 #define LSM303DLHC_ODR_0_75_HZ                                                 \
-    ((uint8_t)0x00)                           /*!< Output Data Rate = 0.75 Hz */
-#define LSM303DLHC_ODR_1_5_HZ ((uint8_t)0x04) /*!< Output Data Rate = 1.5 Hz   \
+    ((uint8_t)0x00) /*!< Output Data Rate = 0.75 Hz */
+#define LSM303DLHC_ODR_1_5_HZ                                                  \
+    ((uint8_t)0x04)                           /*!< Output Data Rate = 1.5 Hz   \
                                                */
 #define LSM303DLHC_ODR_3_0_HZ ((uint8_t)0x08) /*!< Output Data Rate = 3 Hz */
-#define LSM303DLHC_ODR_7_5_HZ ((uint8_t)0x0C) /*!< Output Data Rate = 7.5 Hz   \
-                                               */
-#define LSM303DLHC_ODR_15_HZ ((uint8_t)0x10)  /*!< Output Data Rate = 15 Hz */
-#define LSM303DLHC_ODR_30_HZ ((uint8_t)0x14)  /*!< Output Data Rate = 30 Hz */
-#define LSM303DLHC_ODR_75_HZ ((uint8_t)0x18)  /*!< Output Data Rate = 75 Hz */
-#define LSM303DLHC_ODR_220_HZ ((uint8_t)0x1C) /*!< Output Data Rate = 220 Hz   \
-                                               */
+#define LSM303DLHC_ODR_7_5_HZ                                                  \
+    ((uint8_t)0x0C)                          /*!< Output Data Rate = 7.5 Hz    \
+                                              */
+#define LSM303DLHC_ODR_15_HZ ((uint8_t)0x10) /*!< Output Data Rate = 15 Hz */
+#define LSM303DLHC_ODR_30_HZ ((uint8_t)0x14) /*!< Output Data Rate = 30 Hz */
+#define LSM303DLHC_ODR_75_HZ ((uint8_t)0x18) /*!< Output Data Rate = 75 Hz */
+#define LSM303DLHC_ODR_220_HZ                                                  \
+    ((uint8_t)0x1C) /*!< Output Data Rate = 220 Hz                             \
+                     */
 /**
  * @}
  */
@@ -479,8 +487,9 @@ extern "C" {
 /** @defgroup Mag_Temperature_Sensor
  * @{
  */
-#define LSM303DLHC_TEMPSENSOR_ENABLE ((uint8_t)0x80) /*!< Temp sensor Enable   \
-                                                      */
+#define LSM303DLHC_TEMPSENSOR_ENABLE                                           \
+    ((uint8_t)0x80) /*!< Temp sensor Enable                                    \
+                     */
 #define LSM303DLHC_TEMPSENSOR_DISABLE                                          \
     ((uint8_t)0x00) /*!< Temp sensor Disable */
 /**

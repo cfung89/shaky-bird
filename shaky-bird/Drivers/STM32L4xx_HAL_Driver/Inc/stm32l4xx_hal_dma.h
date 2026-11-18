@@ -540,38 +540,45 @@ typedef struct __DMA_HandleTypeDef {
  * @{
  */
 
-#define DMA_FLAG_GI1 DMA_ISR_GIF1  /*!< Global Interrupt flag for Channel 1  */
-#define DMA_FLAG_TC1 DMA_ISR_TCIF1 /*!< Transfer Complete flag for Channel 1   \
+#define DMA_FLAG_GI1 DMA_ISR_GIF1 /*!< Global Interrupt flag for Channel 1  */
+#define DMA_FLAG_TC1                                                           \
+    DMA_ISR_TCIF1                  /*!< Transfer Complete flag for Channel 1   \
                                     */
 #define DMA_FLAG_HT1 DMA_ISR_HTIF1 /*!< Half Transfer flag for Channel 1 */
 #define DMA_FLAG_TE1 DMA_ISR_TEIF1 /*!< Transfer Error flag for Channel 1 */
 #define DMA_FLAG_GI2 DMA_ISR_GIF2  /*!< Global Interrupt flag for Channel 2  */
-#define DMA_FLAG_TC2 DMA_ISR_TCIF2 /*!< Transfer Complete flag for Channel 2   \
+#define DMA_FLAG_TC2                                                           \
+    DMA_ISR_TCIF2                  /*!< Transfer Complete flag for Channel 2   \
                                     */
 #define DMA_FLAG_HT2 DMA_ISR_HTIF2 /*!< Half Transfer flag for Channel 2 */
 #define DMA_FLAG_TE2 DMA_ISR_TEIF2 /*!< Transfer Error flag for Channel 2 */
 #define DMA_FLAG_GI3 DMA_ISR_GIF3  /*!< Global Interrupt flag for Channel 3  */
-#define DMA_FLAG_TC3 DMA_ISR_TCIF3 /*!< Transfer Complete flag for Channel 3   \
+#define DMA_FLAG_TC3                                                           \
+    DMA_ISR_TCIF3                  /*!< Transfer Complete flag for Channel 3   \
                                     */
 #define DMA_FLAG_HT3 DMA_ISR_HTIF3 /*!< Half Transfer flag for Channel 3 */
 #define DMA_FLAG_TE3 DMA_ISR_TEIF3 /*!< Transfer Error flag for Channel 3 */
 #define DMA_FLAG_GI4 DMA_ISR_GIF4  /*!< Global Interrupt flag for Channel 4  */
-#define DMA_FLAG_TC4 DMA_ISR_TCIF4 /*!< Transfer Complete flag for Channel 4   \
+#define DMA_FLAG_TC4                                                           \
+    DMA_ISR_TCIF4                  /*!< Transfer Complete flag for Channel 4   \
                                     */
 #define DMA_FLAG_HT4 DMA_ISR_HTIF4 /*!< Half Transfer flag for Channel 4 */
 #define DMA_FLAG_TE4 DMA_ISR_TEIF4 /*!< Transfer Error flag for Channel 4 */
 #define DMA_FLAG_GI5 DMA_ISR_GIF5  /*!< Global Interrupt flag for Channel 5  */
-#define DMA_FLAG_TC5 DMA_ISR_TCIF5 /*!< Transfer Complete flag for Channel 5   \
+#define DMA_FLAG_TC5                                                           \
+    DMA_ISR_TCIF5                  /*!< Transfer Complete flag for Channel 5   \
                                     */
 #define DMA_FLAG_HT5 DMA_ISR_HTIF5 /*!< Half Transfer flag for Channel 5 */
 #define DMA_FLAG_TE5 DMA_ISR_TEIF5 /*!< Transfer Error for Channel 5 */
 #define DMA_FLAG_GI6 DMA_ISR_GIF6  /*!< Global Interrupt flag for Channel 6  */
-#define DMA_FLAG_TC6 DMA_ISR_TCIF6 /*!< Transfer Complete flag for Channel 6   \
+#define DMA_FLAG_TC6                                                           \
+    DMA_ISR_TCIF6                  /*!< Transfer Complete flag for Channel 6   \
                                     */
 #define DMA_FLAG_HT6 DMA_ISR_HTIF6 /*!< Half Transfer flag for Channel 6 */
 #define DMA_FLAG_TE6 DMA_ISR_TEIF6 /*!< Transfer Error flag for Channel 6 */
 #define DMA_FLAG_GI7 DMA_ISR_GIF7  /*!< Global Interrupt flag for Channel 7  */
-#define DMA_FLAG_TC7 DMA_ISR_TCIF7 /*!< Transfer Complete flag for Channel 7   \
+#define DMA_FLAG_TC7                                                           \
+    DMA_ISR_TCIF7                  /*!< Transfer Complete flag for Channel 7   \
                                     */
 #define DMA_FLAG_HT7 DMA_ISR_HTIF7 /*!< Half Transfer flag for Channel 7 */
 #define DMA_FLAG_TE7 DMA_ISR_TEIF7 /*!< Transfer Error flag for Channel 7 */

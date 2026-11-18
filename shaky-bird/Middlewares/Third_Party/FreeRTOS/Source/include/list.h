@@ -150,20 +150,19 @@ contain its expected value. */
  */
 struct xLIST;
 struct xLIST_ITEM {
-    listFIRST_LIST_ITEM_INTEGRITY_CHECK_VALUE /*< Set to a known value if
-                                                 configUSE_LIST_DATA_INTEGRITY_CHECK_BYTES
-                                                 is set to 1. */
-                                                  configLIST_VOLATILE TickType_t
-                                                      xItemValue; /*< The value
-                                                                     being
-                                                                     listed.  In
-                                                                     most cases
-                                                                     this is
-                                                                     used to
-                                                                     sort the
-                                                                     list in
-                                                                     descending
-                                                                     order. */
+    listFIRST_LIST_ITEM_INTEGRITY_CHECK_VALUE      /*< Set to a known value if
+                                                      configUSE_LIST_DATA_INTEGRITY_CHECK_BYTES
+                                                      is set to 1. */
+        configLIST_VOLATILE TickType_t xItemValue; /*< The value
+                                                      being
+                                                      listed.  In
+                                                      most cases
+                                                      this is
+                                                      used to
+                                                      sort the
+                                                      list in
+                                                      descending
+                                                      order. */
     struct xLIST_ITEM *configLIST_VOLATILE
         pxNext; /*< Pointer to the next ListItem_t in the list. */
     struct xLIST_ITEM *configLIST_VOLATILE
@@ -186,8 +185,7 @@ struct xMINI_LIST_ITEM {
     listFIRST_LIST_ITEM_INTEGRITY_CHECK_VALUE /*< Set to a known value if
                                                  configUSE_LIST_DATA_INTEGRITY_CHECK_BYTES
                                                  is set to 1. */
-                                                  configLIST_VOLATILE TickType_t
-                                                      xItemValue;
+        configLIST_VOLATILE TickType_t xItemValue;
     struct xLIST_ITEM *configLIST_VOLATILE pxNext;
     struct xLIST_ITEM *configLIST_VOLATILE pxPrevious;
 };

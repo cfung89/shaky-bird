@@ -401,7 +401,7 @@ HAL_StatusTypeDef HAL_DACEx_SelfCalibrate(DAC_HandleTypeDef *hdac,
         } else {
             tmp += DAC_DHR12R2_ALIGNMENT(DAC_ALIGN_12B_R);
         }
-#endif /* STM32L431xx STM32L432xx STM32L433xx STM32L442xx STM32L443xx */
+#endif  /* STM32L431xx STM32L432xx STM32L433xx STM32L442xx STM32L443xx */
         /* STM32L471xx STM32L475xx STM32L476xx STM32L485xx STM32L486xx
          * STM32L496xx STM32L4A6xx */
         /* STM32L4P5xx STM32L4Q5xx */
