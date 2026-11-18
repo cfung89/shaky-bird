@@ -1,5 +1,5 @@
-#ifndef __SENSOR_H
-#define __SENSOR_H
+#ifndef SENSOR_H
+#define SENSOR_H
 
 #ifdef __cplusplus
 extern "C" {

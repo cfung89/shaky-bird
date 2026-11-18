@@ -17,7 +17,9 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin);
 typedef enum sb_error_t {
     SB_ERROR = -1, // generic error
     SB_OK,
-    SB_ERROR_NO_INIT, // cannot initialize
+    SB_NO_INIT_ERROR, // cannot initialize
+    SB_ZERO_DIVISON,
+    SB_OVERFLOW,
 } sb_error_t;
 
 void error_callback(sb_error_t err);

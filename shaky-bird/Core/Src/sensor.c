@@ -12,20 +12,20 @@ void poll_sensor(void) {
 
 sb_error_t sensor_queue_init(void) {
     sensor_queue = xQueueCreate(5, sizeof(sensor_data_t));
-    return (sensor_queue != NULL) ? SB_OK : SB_ERROR_NO_INIT;
+    return (sensor_queue != NULL) ? SB_OK : SB_NO_INIT_ERROR;
 }
 
 sb_error_t _kalman(_kalman_state *self, float measurement) {
-    if (!isfinite(measurement) || !_is_kstate_finite(self)) { return SB_ERROR; }
+    if (!isfinite(measurement) || !_is_kstate_finite(self)) { return SB_OVERFLOW; }
     float new_p = self->p + self->q;
     float denominator = new_p + self->r;
-    if (denominator == 0.0f) { return SB_ERROR; }
+    if (denominator == 0.0f) { return SB_ZERO_DIVISON; }
     float new_k = new_p / denominator;
     float new_x = self->x + new_k * (measurement - self->x);
     new_p = (1 - new_k) * new_p;
 
     if (!isfinite(new_x) || !isfinite(new_p) || !isfinite(new_k)) {
-        return SB_ERROR;
+        return SB_OVERFLOW;
     }
     self->p = new_p;
     self->x = new_x;
