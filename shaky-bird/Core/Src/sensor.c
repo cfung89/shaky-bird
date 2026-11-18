@@ -2,7 +2,7 @@
 #include <cmsis_os.h>
 
 #include "sensor.h"
-#include "shakybird.h"
+#include "utils.h"
 
 QueueHandle_t sensor_queue = NULL;
 

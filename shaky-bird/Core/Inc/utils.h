@@ -1,5 +1,5 @@
-#ifndef SHAKYBIRD_H
-#define SHAKYBIRD_H
+#ifndef UTILS_H
+#define UTILS_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -27,4 +27,4 @@ void error_callback(sb_error_t err);
 #ifdef __cplusplus
 }
 #endif
-#endif // SHAKYBIRD_H
+#endif

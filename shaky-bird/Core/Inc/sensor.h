@@ -9,7 +9,7 @@ extern "C" {
 #include <queue.h>
 #include <stdint.h>
 
-#include "shakybird.h"
+#include "utils.h"
 
 // Helper for KalmanFilter. Error checking
 #define _is_kstate_finite(kstate)                                              \
