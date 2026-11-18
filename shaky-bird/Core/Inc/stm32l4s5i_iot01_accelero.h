@@ -47,9 +47,9 @@ extern "C" {
  * @{
  */
 typedef enum {
-  ACCELERO_OK = 0,
-  ACCELERO_ERROR = 1,
-  ACCELERO_TIMEOUT = 2
+    ACCELERO_OK = 0,
+    ACCELERO_ERROR = 1,
+    ACCELERO_TIMEOUT = 2
 } ACCELERO_StatusTypeDef;
 
 /**
