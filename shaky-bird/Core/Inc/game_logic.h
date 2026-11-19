@@ -53,6 +53,7 @@ typedef struct {
 } game_state_t;
 
 void game_loop_start(void);
+void read_game_state(game_state_t *dest);
 
 #ifdef __cplusplus
 }

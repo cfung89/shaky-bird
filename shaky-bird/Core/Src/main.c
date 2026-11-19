@@ -489,10 +489,7 @@ void SensorTaskStart(void const *argument) {
 /* USER CODE END Header_DisplayTaskStart */
 void DisplayTaskStart(void const *argument) {
     /* USER CODE BEGIN DisplayTaskStart */
-    /* Infinite loop */
-    for (;;) {
-        osDelay(1);
-    }
+    display_start();
     /* USER CODE END DisplayTaskStart */
 }
 

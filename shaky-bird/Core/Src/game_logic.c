@@ -7,3 +7,9 @@ void game_loop_start(void) {
         osDelay(100);
     }
 }
+
+void read_game_state(game_state_t *dest) {
+    // mutex lock game state
+    // copy global game state into dest
+    // mutex unlock games state
+}

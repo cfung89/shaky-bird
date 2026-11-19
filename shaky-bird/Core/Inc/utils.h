@@ -20,6 +20,7 @@ typedef enum sb_error_t {
     SB_NO_INIT_ERROR, // cannot initialize
     SB_ZERO_DIVISON,
     SB_OVERFLOW,
+    SB_DISPLAY_ERROR,
 } sb_error_t;
 
 void error_callback(sb_error_t err);
