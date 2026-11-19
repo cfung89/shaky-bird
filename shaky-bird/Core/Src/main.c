@@ -489,7 +489,7 @@ void SensorTaskStart(void const *argument) {
 /* USER CODE END Header_DisplayTaskStart */
 void DisplayTaskStart(void const *argument) {
     /* USER CODE BEGIN DisplayTaskStart */
-    display_start();
+    display_start(&huart1);
     /* USER CODE END DisplayTaskStart */
 }
 
