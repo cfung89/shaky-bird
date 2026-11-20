@@ -1,5 +1,7 @@
 #include <arm_math.h>
 #include <cmsis_os.h>
+#include "stm32l4s5i_iot01_accelero.h"
+#include <math.h>
 
 #include "sensor.h"
 #include "utils.h"
@@ -7,9 +9,52 @@
 QueueHandle_t sensor_queue = NULL;
 
 void poll_sensor(void) {
-    for (;;) {
-        osDelay(100);
+    static int16_t raw_xyz[3];
+    sensor_data_t sample;
+    while (BSP_ACCELERO_Init() != ACCELERO_OK) {
+        osDelay(500);
     }
+    osDelay(20);
+    BSP_ACCELERO_AccGetXYZ(raw_xyz);
+
+    _kalman_state stateX = {.q = 0.1f,
+                            .r = 0.1f,
+                            .x = raw_xyz[0], // x acceleration
+                            .p = 0.1f,
+                            .k = 0.0f};
+    _kalman_state stateY = stateX;
+    _kalman_state stateZ = stateX;
+    stateY.x = raw_xyz[1]; // y acceleration
+    stateZ.x = raw_xyz[2]; // z acceleration
+    for (;;) {
+        osDelay(20);
+        BSP_ACCELERO_AccGetXYZ(raw_xyz);
+        sample.timestamp = xTaskGetTickCount(); // time of sensor reading
+
+        sb_error_t error_X = _kalman(&stateX, raw_xyz[0]);
+        sb_error_t error_Y = _kalman(&stateY, raw_xyz[1]);
+        sb_error_t error_Z = _kalman(&stateZ, raw_xyz[2]);
+        if (error_X == SB_OK && error_Y == SB_OK && error_Z == SB_OK) {
+            sample.x = (int16_t)lroundf(stateX.x); // round float to long
+            sample.y = (int16_t)lroundf(stateY.x);
+            sample.z = (int16_t)lroundf(stateZ.x);
+
+            xQueueSend(sensor_queue, &sample,
+                       0); // queue the sample, 0 means skip if queue is full
+        }
+    }
+}
+
+bool detect_flick(int16_t z) { // getting value from sample.z
+    static bool ready = true;
+    if (ready && z >= 1450) { // look at google docs for testing
+        ready = false;
+        return true; // one flick
+    }
+    if (z < 1100) { // look at google docs for testing
+        ready = true;
+    }
+    return false;
 }
 
 sb_error_t sensor_queue_init(void) {
