@@ -8,6 +8,7 @@ extern "C" {
 #include <FreeRTOS.h>
 #include <queue.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 #include "utils.h"
 
