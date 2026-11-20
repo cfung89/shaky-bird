@@ -46,13 +46,11 @@ typedef struct {
     uint16_t score;
     uint16_t high_score;
 
-    uint16_t term_width;
-    uint16_t term_height;
-
     uint32_t spawn_timer; // Ticks elapsed since last pipe spawn
 } game_state_t;
 
 void game_loop_start(void);
+void read_game_state(game_state_t *dest);
 
 #ifdef __cplusplus
 }
