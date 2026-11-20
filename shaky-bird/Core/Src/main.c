@@ -166,15 +166,15 @@ int main(void)
   SensorTaskHandle = osThreadCreate(osThread(SensorTask), NULL);
 
   /* definition and creation of DisplayTask */
-  osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 256);
+  osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 512);
   DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
 
   /* definition and creation of AudioTask */
-  osThreadDef(AudioTask, AudioTaskStart, osPriorityNormal, 0, 256);
+  osThreadDef(AudioTask, AudioTaskStart, osPriorityNormal, 0, 128);
   AudioTaskHandle = osThreadCreate(osThread(AudioTask), NULL);
 
   /* definition and creation of ErrorTask */
-  osThreadDef(ErrorTask, ErrorTaskStart, osPriorityNormal, 0, 256);
+  osThreadDef(ErrorTask, ErrorTaskStart, osPriorityNormal, 0, 128);
   ErrorTaskHandle = osThreadCreate(osThread(ErrorTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
