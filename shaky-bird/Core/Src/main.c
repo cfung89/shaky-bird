@@ -155,23 +155,23 @@ int main(void)
 
   /* Create the thread(s) */
   /* definition and creation of LogicTask */
-  osThreadDef(LogicTask, LogicTaskStart, osPriorityNormal, 0, 128);
+  osThreadDef(LogicTask, LogicTaskStart, osPriorityNormal, 0, 256);
   LogicTaskHandle = osThreadCreate(osThread(LogicTask), NULL);
 
   /* definition and creation of SensorTask */
-  osThreadDef(SensorTask, SensorTaskStart, osPriorityNormal, 0, 128);
+  osThreadDef(SensorTask, SensorTaskStart, osPriorityNormal, 0, 256);
   SensorTaskHandle = osThreadCreate(osThread(SensorTask), NULL);
 
   /* definition and creation of DisplayTask */
-  osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 128);
+  osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 256);
   DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
 
   /* definition and creation of AudioTask */
-  osThreadDef(AudioTask, AudioTaskStart, osPriorityNormal, 0, 128);
+  osThreadDef(AudioTask, AudioTaskStart, osPriorityNormal, 0, 256);
   AudioTaskHandle = osThreadCreate(osThread(AudioTask), NULL);
 
   /* definition and creation of ErrorTask */
-  osThreadDef(ErrorTask, ErrorTaskStart, osPriorityNormal, 0, 128);
+  osThreadDef(ErrorTask, ErrorTaskStart, osPriorityNormal, 0, 256);
   ErrorTaskHandle = osThreadCreate(osThread(ErrorTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
