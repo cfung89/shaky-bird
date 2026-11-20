@@ -93,7 +93,10 @@ void ErrorTaskStart(void const *argument);
 // TODO: write the callbacks
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) { return; }
 
-void error_callback(sb_error_t err) { return; }
+void error_callback(sb_error_t err) {
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
+    return;
+}
 /* USER CODE END 0 */
 
 /**
@@ -132,7 +135,10 @@ int main(void) {
     MX_DAC1_Init();
     MX_TIM2_Init();
     /* USER CODE BEGIN 2 */
-
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
+    const char boot_msg[] = "\r\n--- BARE METAL BOOT TEST ---\r\n";
+    HAL_UART_Transmit(&huart1, (const uint8_t *)boot_msg, strlen(boot_msg),
+                      1000);
     /* USER CODE END 2 */
 
     /* USER CODE BEGIN RTOS_MUTEX */
