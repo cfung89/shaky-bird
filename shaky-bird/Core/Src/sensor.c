@@ -11,6 +11,7 @@ QueueHandle_t sensor_queue = NULL;
 void poll_sensor(void) {
 	static int16_t raw_xyz[3];
 	sensor_data_t sample;
+	bool detect_flick(int16_t z);
 	while (BSP_ACCELERO_Init() != ACCELERO_OK) {
 		osDelay(500);
 	}
@@ -39,10 +40,26 @@ void poll_sensor(void) {
     		sample.x = (int16_t)lroundf(stateX.x);	// round float to long
     	    sample.y = (int16_t)lroundf(stateY.x);
     	    sample.z = (int16_t)lroundf(stateZ.x);
+
     	    xQueueSend(sensor_queue, &sample, 0);	// queue the sample, 0 means skip if queue is full
     	}
     }
 }
+
+bool detect_flick(int16_t z) {	// getting value from sample.z
+	static bool ready = true;
+	if (ready && z >= 1450) {	// look at google docs for testing
+		ready = false;
+		return true;	// one flick
+	}
+	if (z < 1100) {	// look at google docs for testing
+		ready = true;
+	}
+	return false;
+}
+
+
+
 
 sb_error_t sensor_queue_init(void) {
     sensor_queue = xQueueCreate(5, sizeof(sensor_data_t));
