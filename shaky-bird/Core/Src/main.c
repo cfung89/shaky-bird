@@ -132,6 +132,21 @@ int main(void)
   MX_USART1_UART_Init();
   MX_DAC1_Init();
   MX_TIM2_Init();
+
+  const char smoke_msg[] = "\r\n=== SMOKE TEST: UART ALIVE ===\r\n";
+  HAL_UART_Transmit(&huart1, (const uint8_t *)smoke_msg, sizeof(smoke_msg) - 1, 100);
+  uint32_t count = 0;
+  while (1)
+  {
+      char buf[32];
+      int len = snprintf(buf, sizeof(buf), "PING %lu\r\n", (unsigned long)count++);
+      HAL_UART_Transmit(&huart1, (const uint8_t *)buf, len, 100);
+
+      // Flash user LED (PB14 / LED1 on B-L4S5I-IOT01A)
+      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_14);
+
+      HAL_Delay(500);
+  }
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
