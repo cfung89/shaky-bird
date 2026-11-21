@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "game_logic.h"
+#include "sensor.h"
 #include "stm32l4xx_hal_gpio.h"
 
 #define PIPE_START_X 110
@@ -14,6 +15,7 @@
 #define BIRD_START_X 20
 #define BIRD_START_Y 20
 #define BIRD_FALL_SPEED 0.5f
+#define BIRD_FLAP_DISTANCE 4
 
 static game_state_t game_state = {0};
 static bool use_low_gap = true;
@@ -56,6 +58,17 @@ static void move_pipes(void) {
 
 static void update_bird(void) { game_state.player.y += game_state.player.vy; }
 
+static void handle_flick(void) {
+    sensor_data_t sample;
+
+    while (sensor_queue != NULL &&
+           xQueueReceive(sensor_queue, &sample, 0) == pdPASS) {
+        if (detect_flick(sample.z)) {
+            game_state.player.y -= BIRD_FLAP_DISTANCE;
+        }
+    }
+}
+
 static void update_pipes(void) {
     move_pipes();
 
@@ -94,6 +107,7 @@ void game_loop_start(void) {
         }
 
         if (game_state.mode == GAME_MODE_PLAYING) {
+            handle_flick();
             update_bird();
             update_pipes();
         }

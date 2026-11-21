@@ -36,6 +36,7 @@ typedef struct {
 } sensor_data_t;
 
 void poll_sensor(void);
+bool detect_flick(int16_t z);
 
 extern QueueHandle_t sensor_queue;
 sb_error_t sensor_queue_init(void);
