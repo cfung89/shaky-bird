@@ -34,6 +34,7 @@ static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
     pipe->width = PIPE_WIDTH;
     pipe->gap_y = gap_y;
     pipe->gap_height = PIPE_GAP_HEIGHT;
+    pipe->scored = false;
 }
 
 static void start_new_game(void) {
@@ -91,6 +92,14 @@ static void handle_flick(void) {
 
 static void update_pipes(void) {
     move_pipes();
+
+    for (uint8_t i = 0; i < game_state.num_pipes; i++) {
+        pipe_t *pipe = &game_state.pipes[i];
+        if (!pipe->scored && pipe->x + pipe->width <= game_state.player.x) {
+            pipe->scored = true;
+            game_state.score++;
+        }
+    }
 
     game_state.spawn_timer++;
     if (game_state.spawn_timer >= PIPE_SPAWN_INTERVAL_TICKS) {

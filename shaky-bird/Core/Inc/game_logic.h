@@ -22,6 +22,7 @@ typedef struct {
     uint8_t gap_y;      // top row of the gap
     uint8_t gap_height; // height of the gap between the two pipes
     uint8_t width;
+    bool scored;
 } pipe_t;
 
 typedef struct {
