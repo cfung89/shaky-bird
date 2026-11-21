@@ -9,6 +9,7 @@
 #define PIPE_WIDTH 6
 #define PIPE_GAP_HEIGHT 13
 #define FIRST_PIPE_GAP_Y 12
+#define PIPE_SPAWN_INTERVAL_TICKS 25
 
 static game_state_t game_state = {0};
 
@@ -36,6 +37,21 @@ static void move_pipes(void) {
     }
 }
 
+static void update_pipes(void) {
+    move_pipes();
+
+    game_state.spawn_timer++;
+    if (game_state.spawn_timer >= PIPE_SPAWN_INTERVAL_TICKS) {
+        game_state.spawn_timer = 0;
+
+        if (game_state.num_pipes < MAX_ACTIVE_PIPES) {
+            spawn_pipe(&game_state.pipes[game_state.num_pipes],
+                       FIRST_PIPE_GAP_Y);
+            game_state.num_pipes++;
+        }
+    }
+}
+
 void game_loop_start(void) {
     bool is_pressed = false;
     for (;;) {
@@ -58,7 +74,7 @@ void game_loop_start(void) {
             is_pressed = false;
         }
 
-        if (game_state.mode == GAME_MODE_PLAYING) { move_pipes(); }
+        if (game_state.mode == GAME_MODE_PLAYING) { update_pipes(); }
     }
 }
 
