@@ -22,7 +22,7 @@ typedef struct {
     uint8_t gap_y;      // top row of the gap
     uint8_t gap_height; // height of the gap between the two pipes
     uint8_t width;
-} pipes_t;
+} pipe_t;
 
 typedef struct {
     uint8_t x; // fixed x position
@@ -41,18 +41,17 @@ typedef struct {
 
     // game objects
     player_t player;
-    pipes_t pipes[MAX_ACTIVE_PIPES];
+    pipe_t pipes[MAX_ACTIVE_PIPES];
+    uint8_t num_pipes;
 
     uint16_t score;
     uint16_t high_score;
-
-    uint16_t term_width;
-    uint16_t term_height;
 
     uint32_t spawn_timer; // Ticks elapsed since last pipe spawn
 } game_state_t;
 
 void game_loop_start(void);
+void read_game_state(game_state_t *dest);
 
 #ifdef __cplusplus
 }

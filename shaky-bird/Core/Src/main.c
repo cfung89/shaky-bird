@@ -93,7 +93,10 @@ void ErrorTaskStart(void const * argument);
 // TODO: write the callbacks
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) { return; }
 
-void error_callback(sb_error_t err) { return; }
+void error_callback(sb_error_t err) {
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
+    return;
+}
 /* USER CODE END 0 */
 
 /**
@@ -521,14 +524,10 @@ void SensorTaskStart(void const * argument)
  * @retval None
  */
 /* USER CODE END Header_DisplayTaskStart */
-void DisplayTaskStart(void const * argument)
-{
-  /* USER CODE BEGIN DisplayTaskStart */
-    /* Infinite loop */
-    for (;;) {
-        osDelay(1);
-    }
-  /* USER CODE END DisplayTaskStart */
+void DisplayTaskStart(void const *argument) {
+    /* USER CODE BEGIN DisplayTaskStart */
+    display_start(&huart1);
+    /* USER CODE END DisplayTaskStart */
 }
 
 /* USER CODE BEGIN Header_AudioTaskStart */
