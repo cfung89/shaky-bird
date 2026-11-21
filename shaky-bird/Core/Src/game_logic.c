@@ -8,10 +8,18 @@
 #define PIPE_START_X 110
 #define PIPE_WIDTH 6
 #define PIPE_GAP_HEIGHT 13
-#define FIRST_PIPE_GAP_Y 12
+#define PIPE_GAP_Y_LOW 12
+#define PIPE_GAP_Y_HIGH 20
 #define PIPE_SPAWN_INTERVAL_TICKS 25
 
 static game_state_t game_state = {0};
+static bool use_low_gap = true;
+
+static uint8_t next_gap_y(void) { //  alternate between 12 and 20 for pipe height
+    uint8_t gap_y = use_low_gap ? PIPE_GAP_Y_LOW : PIPE_GAP_Y_HIGH;
+    use_low_gap = !use_low_gap;
+    return gap_y;
+}
 
 static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
     if (pipe == NULL) { return; }
@@ -26,8 +34,9 @@ static void start_new_game(void) {
     game_state.num_pipes = 0;
     game_state.score = 0;
     game_state.spawn_timer = 0;
+    use_low_gap = true;
 
-    spawn_pipe(&game_state.pipes[0], FIRST_PIPE_GAP_Y);
+    spawn_pipe(&game_state.pipes[0], next_gap_y());
     game_state.num_pipes = 1;
 }
 
@@ -46,7 +55,7 @@ static void update_pipes(void) {
 
         if (game_state.num_pipes < MAX_ACTIVE_PIPES) {
             spawn_pipe(&game_state.pipes[game_state.num_pipes],
-                       FIRST_PIPE_GAP_Y);
+                       next_gap_y());
             game_state.num_pipes++;
         }
     }
