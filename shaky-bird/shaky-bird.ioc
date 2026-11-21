@@ -2,10 +2,10 @@
 CAD.formats=
 CAD.pinconfig=
 CAD.provider=
-FREERTOS.FootprintOK=false
+FREERTOS.FootprintOK=true
 FREERTOS.IPParameters=Tasks01,FootprintOK,configTOTAL_HEAP_SIZE
-FREERTOS.Tasks01=LogicTask,0,128,LogicTaskStart,Default,NULL,Dynamic,NULL,NULL;SensorTask,0,128,SensorTaskStart,Default,NULL,Dynamic,NULL,NULL;DisplayTask,0,128,DisplayTaskStart,Default,NULL,Dynamic,NULL,NULL;AudioTask,0,128,AudioTaskStart,Default,NULL,Dynamic,NULL,NULL;ErrorTask,0,128,ErrorTaskStart,Default,NULL,Dynamic,NULL,NULL
-FREERTOS.configTOTAL_HEAP_SIZE=4000
+FREERTOS.Tasks01=LogicTask,0,256,LogicTaskStart,Default,NULL,Dynamic,NULL,NULL;SensorTask,0,256,SensorTaskStart,Default,NULL,Dynamic,NULL,NULL;DisplayTask,0,512,DisplayTaskStart,Default,NULL,Dynamic,NULL,NULL;AudioTask,0,128,AudioTaskStart,Default,NULL,Dynamic,NULL,NULL;ErrorTask,0,128,ErrorTaskStart,Default,NULL,Dynamic,NULL,NULL
+FREERTOS.configTOTAL_HEAP_SIZE=6000
 File.Version=6
 GPIO.groupedBy=Group By Peripherals
 I2C2.IPParameters=Timing
