@@ -13,6 +13,7 @@
 #define PIPE_SPAWN_INTERVAL_TICKS 25
 #define BIRD_START_X 20
 #define BIRD_START_Y 20
+#define BIRD_FALL_SPEED 0.5f
 
 static game_state_t game_state = {0};
 static bool use_low_gap = true;
@@ -40,7 +41,7 @@ static void start_new_game(void) {
 
     game_state.player.x = BIRD_START_X;
     game_state.player.y = BIRD_START_Y;
-    game_state.player.vy = 0;
+    game_state.player.vy = BIRD_FALL_SPEED; // TODO: might need to make vy not constant to imitate better gravity logic
     game_state.player.is_alive = true;
 
     spawn_pipe(&game_state.pipes[0], next_gap_y());
@@ -52,6 +53,8 @@ static void move_pipes(void) {
         game_state.pipes[i].x--;
     }
 }
+
+static void update_bird(void) { game_state.player.y += game_state.player.vy; }
 
 static void update_pipes(void) {
     move_pipes();
@@ -90,7 +93,10 @@ void game_loop_start(void) {
             is_pressed = false;
         }
 
-        if (game_state.mode == GAME_MODE_PLAYING) { update_pipes(); }
+        if (game_state.mode == GAME_MODE_PLAYING) {
+            update_bird();
+            update_pipes();
+        }
     }
 }
 
