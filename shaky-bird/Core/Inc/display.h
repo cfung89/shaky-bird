@@ -39,6 +39,10 @@ extern const char *const ASSET_GAME_OVER[ASSET_GAME_OVER_ROWS];
 #define ASSET_SHAKY_BIRD_COLS 80
 extern const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS];
 
+#define ASSET_BIRD_ROWS 5
+#define ASSET_BIRD_COLS 80
+extern const char *const ASSET_BIRD[ASSET_BIRD_ROWS];
+
 #define DISPLAY_HIGH_SCORE_STR "HIGH  SCORE"
 #define DISPLAY_HIGH_SCORE_LEN 11
 

@@ -102,7 +102,7 @@ void display_start(UART_HandleTypeDef *huart) {
     }
 }
 
-sb_error_t _render() {
+static sb_error_t _render() {
     sb_error_t err = SB_OK;
     char tx_batch[512];
     uint16_t tx_len = 0;
@@ -117,14 +117,15 @@ sb_error_t _render() {
                              (unsigned int)(c + 1));
             if (n > 0) { tx_len += n; }
 
-            while (c < DISPLAY_COLS &&
-                   display.current_frame[r][c] != display.previous_frame[r][c]) {
+            while (c < DISPLAY_COLS && display.current_frame[r][c] !=
+                                           display.previous_frame[r][c]) {
                 tx_batch[tx_len++] = display.current_frame[r][c];
                 c++;
 
                 if (tx_len >= sizeof(tx_batch) - 32) {
                     HAL_StatusTypeDef status = HAL_UART_Transmit(
-                        display.bus, (const uint8_t *)tx_batch, tx_len, UART_TIMEOUT);
+                        display.bus, (const uint8_t *)tx_batch, tx_len,
+                        UART_TIMEOUT);
                     err = (status == HAL_OK) ? err : SB_DISPLAY_ERROR;
                     tx_len = 0;
                 }
@@ -143,7 +144,7 @@ sb_error_t _render() {
     return err;
 }
 
-sb_error_t _render_cmd(const char *cmd) {
+static sb_error_t _render_cmd(const char *cmd) {
     if (cmd == NULL) { return SB_DISPLAY_ERROR; }
 
     uint16_t len = (uint16_t)strnlen(cmd, MAX_UART_MSG_LEN);
@@ -155,7 +156,7 @@ sb_error_t _render_cmd(const char *cmd) {
     return (status == HAL_OK) ? SB_OK : SB_DISPLAY_ERROR;
 }
 
-sb_error_t _draw_menu(void) {
+static sb_error_t _draw_menu(void) {
     sb_error_t err = SB_OK;
 
     char score_str[16];
@@ -176,12 +177,38 @@ sb_error_t _draw_menu(void) {
     return err;
 }
 
-sb_error_t _draw_gameplay(void) {
+static sb_error_t _draw_gameplay(void) {
     memset(display.current_frame, ' ', sizeof(display.current_frame));
+    _draw_border();
+    const pipe_t *pipes = game_state.pipes;
+    for (uint8_t p = 0; p < game_state.num_pipes; p++) {
+        int16_t px = pipes[p].x;
+        int16_t gap_y = pipes[p].gap_y;
+        int16_t gap_h = pipes[p].gap_height;
+
+        for (int16_t w = 0; w < pipes[p].width; w++) {
+            int16_t col = px + w;
+            if (col <= 0 || col >= DISPLAY_COLS - 1) { continue; }
+
+            // Top pipe segment
+            for (int16_t row = 1; row < gap_y; row++) {
+                if (row < DISPLAY_ROWS - 1) {
+                    display.current_frame[row][col] = '#';
+                }
+            }
+
+            // Bottom pipe segment
+            for (int16_t row = gap_y + gap_h; row < DISPLAY_ROWS - 1; row++) {
+                if (row >= 1) { display.current_frame[row][col] = '#'; }
+            }
+        }
+    }
+    _draw_asset(ASSET_BIRD, ASSET_BIRD_ROWS, ASSET_BIRD_COLS,
+                game_state.player.y, game_state.player.x);
     return SB_OK;
 }
 
-sb_error_t _draw_gameover(void) {
+static sb_error_t _draw_gameover(void) {
     sb_error_t err = SB_OK;
 
     char final_score_str[16];

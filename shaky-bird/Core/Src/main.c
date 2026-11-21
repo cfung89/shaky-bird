@@ -157,7 +157,6 @@ int main(void) {
     }
     /* USER CODE END RTOS_QUEUES */
 
-<<<<<<< Updated upstream
   /* Create the thread(s) */
   /* definition and creation of LogicTask */
   osThreadDef(LogicTask, LogicTaskStart, osPriorityNormal, 0, 256);
@@ -170,20 +169,6 @@ int main(void) {
   /* definition and creation of DisplayTask */
   osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 512);
   DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
-=======
-    /* Create the thread(s) */
-    /* definition and creation of LogicTask */
-    osThreadDef(LogicTask, LogicTaskStart, osPriorityNormal, 0, 128);
-    LogicTaskHandle = osThreadCreate(osThread(LogicTask), NULL);
-
-    /* definition and creation of SensorTask */
-    osThreadDef(SensorTask, SensorTaskStart, osPriorityNormal, 0, 128);
-    SensorTaskHandle = osThreadCreate(osThread(SensorTask), NULL);
-
-    /* definition and creation of DisplayTask */
-    osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 128);
-    DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
->>>>>>> Stashed changes
 
     /* definition and creation of AudioTask */
     osThreadDef(AudioTask, AudioTaskStart, osPriorityNormal, 0, 128);
