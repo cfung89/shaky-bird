@@ -5,7 +5,20 @@
 #include "game_logic.h"
 #include "stm32l4xx_hal_gpio.h"
 
+#define PIPE_START_X 119
+#define PIPE_WIDTH 6
+#define PIPE_GAP_HEIGHT 13
+
 static game_state_t game_state = {0};
+
+static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
+    if (pipe == NULL) { return; }
+
+    pipe->x = PIPE_START_X;
+    pipe->width = PIPE_WIDTH;
+    pipe->gap_y = gap_y;
+    pipe->gap_height = PIPE_GAP_HEIGHT;
+}
 
 void game_loop_start(void) {
     bool is_pressed = false;
