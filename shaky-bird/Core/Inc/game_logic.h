@@ -8,7 +8,7 @@ extern "C" {
 #include <stdbool.h>
 #include <stdint.h>
 
-#define MAX_ACTIVE_PIPES 10
+#define MAX_ACTIVE_PIPES 40
 
 typedef enum {
     GAME_MODE_MENU = 0,
@@ -22,6 +22,7 @@ typedef struct {
     uint8_t gap_y;      // top row of the gap
     uint8_t gap_height; // height of the gap between the two pipes
     uint8_t width;
+    bool scored;
 } pipe_t;
 
 typedef struct {

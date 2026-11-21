@@ -209,8 +209,14 @@ static sb_error_t _draw_gameplay(void) {
             }
         }
     }
-    _draw_asset(ASSET_BIRD, ASSET_BIRD_ROWS, ASSET_BIRD_COLS,
-                game_state.player.y, game_state.player.x);
+
+    // coordinates of bird
+    int16_t bird_row = (int16_t)game_state.player.y;
+    int16_t bird_col = game_state.player.x;
+    if (bird_row > 0 && bird_row < DISPLAY_ROWS - 1 && bird_col > 0 &&
+        bird_col < DISPLAY_COLS - 1) {
+        display.current_frame[bird_row][bird_col] = '&';
+    }
     return SB_OK;
 }
 
