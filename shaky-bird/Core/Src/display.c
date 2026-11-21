@@ -104,43 +104,48 @@ void display_start(UART_HandleTypeDef *huart) {
 
 static sb_error_t _render() {
     sb_error_t err = SB_OK;
-    char tx_batch[512];
-    uint16_t tx_len = 0;
+    char buf[512];
+    uint16_t len = 0;
 
     for (uint16_t r = 0; r < DISPLAY_ROWS; r++) {
         for (uint16_t c = 0; c < DISPLAY_COLS; c++) {
             if (display.current_frame[r][c] == display.previous_frame[r][c]) {
                 continue;
             }
-            int n = snprintf(&tx_batch[tx_len], sizeof(tx_batch) - tx_len,
-                             "\033[%u;%uH", (unsigned int)(r + 1),
-                             (unsigned int)(c + 1));
-            if (n > 0) { tx_len += n; }
 
+            // Update cursor
+            int n = snprintf(&buf[len], sizeof(buf) - len, "\033[%u;%uH",
+                             (unsigned int)(r + 1), (unsigned int)(c + 1));
+            if (n > 0) { len += (uint16_t)n; }
+
+            // While the next characters are different, change all of them at
+            // once.
             while (c < DISPLAY_COLS && display.current_frame[r][c] !=
                                            display.previous_frame[r][c]) {
-                tx_batch[tx_len++] = display.current_frame[r][c];
+                buf[len++] = display.current_frame[r][c];
                 c++;
 
-                if (tx_len >= sizeof(tx_batch) - 32) {
+                if (len >= sizeof(buf) - 32) {
                     HAL_StatusTypeDef status = HAL_UART_Transmit(
-                        display.bus, (const uint8_t *)tx_batch, tx_len,
-                        UART_TIMEOUT);
+                        display.bus, (const uint8_t *)buf, len, UART_TIMEOUT);
                     err = (status == HAL_OK) ? err : SB_DISPLAY_ERROR;
-                    tx_len = 0;
+                    len = 0;
                 }
             }
             c--;
         }
     }
 
-    if (tx_len > 0) {
+    // Flush remaining buffered bytes
+    if (len > 0) {
         HAL_StatusTypeDef status = HAL_UART_Transmit(
-            display.bus, (const uint8_t *)tx_batch, tx_len, UART_TIMEOUT);
+            display.bus, (const uint8_t *)buf, len, UART_TIMEOUT);
         err = (status == HAL_OK) ? err : SB_DISPLAY_ERROR;
     }
-    memcpy(display.previous_frame, display.current_frame,
-           sizeof(display.previous_frame));
+    if (err == SB_OK) {
+        memcpy(display.previous_frame, display.current_frame,
+               sizeof(display.previous_frame));
+    }
     return err;
 }
 
@@ -186,6 +191,7 @@ static sb_error_t _draw_gameplay(void) {
         int16_t gap_y = pipes[p].gap_y;
         int16_t gap_h = pipes[p].gap_height;
 
+        // Draw pipes vertically
         for (int16_t w = 0; w < pipes[p].width; w++) {
             int16_t col = px + w;
             if (col <= 0 || col >= DISPLAY_COLS - 1) { continue; }
