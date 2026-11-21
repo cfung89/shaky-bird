@@ -8,21 +8,21 @@
 static game_state_t game_state = {0};
 
 void game_loop_start(void) {
-    bool is_pressed = 0;
+    bool is_pressed = false;
     for (;;) {
         osDelay(100);
 
         GPIO_PinState button_status = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13);
         if (button_status == 0) {
-            if (is_pressed == 0) {
-                is_pressed = 1;
+            if (is_pressed == false) {
+                is_pressed = true;
                 game_state.mode =
                     (game_state.mode >= 2) ? 0 : game_state.mode + 1;
             } else {
                 continue;
             }
         } else {
-            is_pressed = 0;
+            is_pressed = false;
         }
     }
 }
@@ -30,6 +30,6 @@ void game_loop_start(void) {
 void read_game_state(game_state_t *dest) {
     // mutex lock game state
     // copy global game state into dest
-    memcpy(dest, &game_state, sizeof(game_state));
+    if (dest != NULL) { memcpy(dest, &game_state, sizeof(game_state)); }
     // mutex unlock games state
 }

@@ -8,6 +8,7 @@
 #include "display.h"
 #include "game_logic.h"
 #include "stm32l4xx_hal_def.h"
+#include "stm32l4xx_hal_gpio.h"
 #include "utils.h"
 
 static sb_error_t _render();
@@ -41,6 +42,14 @@ const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS] = {
     " ######  ####### ####### #####     ####        ######     ##     ######  ##   ##",
     "     ### ##   ## ##   ## ##  ##     ##         ##   ##    ##     ##   ## ##   ##",
     " ######  ##   ## ##   ## ##   ##    ##         ######  ########  ##   ## ###### "
+};
+
+const char *const ASSET_BIRD[ASSET_BIRD_ROWS] = {
+    " ###### ",
+    "###     ",
+    " ###### ",
+    "     ###",
+    " ###### "
 };
 // clang-format on
 
