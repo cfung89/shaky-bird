@@ -5,9 +5,10 @@
 #include "game_logic.h"
 #include "stm32l4xx_hal_gpio.h"
 
-#define PIPE_START_X 119
+#define PIPE_START_X 110
 #define PIPE_WIDTH 6
 #define PIPE_GAP_HEIGHT 13
+#define FIRST_PIPE_GAP_Y 12
 
 static game_state_t game_state = {0};
 
@@ -20,6 +21,21 @@ static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
     pipe->gap_height = PIPE_GAP_HEIGHT;
 }
 
+static void start_new_game(void) {
+    game_state.num_pipes = 0;
+    game_state.score = 0;
+    game_state.spawn_timer = 0;
+
+    spawn_pipe(&game_state.pipes[0], FIRST_PIPE_GAP_Y);
+    game_state.num_pipes = 1;
+}
+
+static void move_pipes(void) {
+    for (uint8_t i = 0; i < game_state.num_pipes; i++) {
+        game_state.pipes[i].x--;
+    }
+}
+
 void game_loop_start(void) {
     bool is_pressed = false;
     for (;;) {
@@ -29,8 +45,11 @@ void game_loop_start(void) {
         if (button_status == 0) {
             if (is_pressed == false) {
                 is_pressed = true;
-                game_state.mode =
-                    (game_state.mode >= 2) ? 0 : game_state.mode + 1;
+                if (game_state.mode == GAME_MODE_MENU ||
+                    game_state.mode == GAME_MODE_GAME_OVER) {
+                    start_new_game();
+                    game_state.mode = GAME_MODE_PLAYING;
+                }
             } else {
                 continue;
 
@@ -38,6 +57,8 @@ void game_loop_start(void) {
         } else {
             is_pressed = false;
         }
+
+        if (game_state.mode == GAME_MODE_PLAYING) { move_pipes(); }
     }
 }
 
