@@ -20,6 +20,7 @@ void game_loop_start(void) {
                     (game_state.mode >= 2) ? 0 : game_state.mode + 1;
             } else {
                 continue;
+
             }
         } else {
             is_pressed = false;
