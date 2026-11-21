@@ -11,6 +11,8 @@
 #define PIPE_GAP_Y_LOW 12
 #define PIPE_GAP_Y_HIGH 20
 #define PIPE_SPAWN_INTERVAL_TICKS 25
+#define BIRD_START_X 20
+#define BIRD_START_Y 20
 
 static game_state_t game_state = {0};
 static bool use_low_gap = true;
@@ -35,6 +37,11 @@ static void start_new_game(void) {
     game_state.score = 0;
     game_state.spawn_timer = 0;
     use_low_gap = true;
+
+    game_state.player.x = BIRD_START_X;
+    game_state.player.y = BIRD_START_Y;
+    game_state.player.vy = 0;
+    game_state.player.is_alive = true;
 
     spawn_pipe(&game_state.pipes[0], next_gap_y());
     game_state.num_pipes = 1;
