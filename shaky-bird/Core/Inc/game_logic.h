@@ -8,7 +8,7 @@ extern "C" {
 #include <stdbool.h>
 #include <stdint.h>
 
-#define MAX_ACTIVE_PIPES 10
+#define MAX_ACTIVE_PIPES 40
 
 typedef enum {
     GAME_MODE_MENU = 0,

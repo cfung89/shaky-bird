@@ -2,6 +2,7 @@
 #include <cmsis_os.h>
 #include <string.h>
 
+#include "display.h"
 #include "game_logic.h"
 #include "sensor.h"
 #include "stm32l4xx_hal_gpio.h"
@@ -58,6 +59,25 @@ static void move_pipes(void) {
 
 static void update_bird(void) { game_state.player.y += game_state.player.vy; }
 
+static bool has_collision(void) {
+    int16_t bird_x = game_state.player.x;
+    int16_t bird_y = (int16_t)game_state.player.y;
+
+    if (bird_y <= 0 || bird_y >= DISPLAY_ROWS - 1) { return true; }
+
+    for (uint8_t i = 0; i < game_state.num_pipes; i++) {
+        const pipe_t *pipe = &game_state.pipes[i];
+        bool within_pipe_width =
+            bird_x >= pipe->x && bird_x < pipe->x + pipe->width;
+        bool outside_pipe_gap =
+            bird_y < pipe->gap_y || bird_y >= pipe->gap_y + pipe->gap_height;
+
+        if (within_pipe_width && outside_pipe_gap) { return true; }
+    }
+
+    return false;
+}
+
 static void handle_flick(void) {
     sensor_data_t sample;
 
@@ -110,6 +130,10 @@ void game_loop_start(void) {
             handle_flick();
             update_bird();
             update_pipes();
+            if (has_collision()) {
+                game_state.player.is_alive = false;
+                game_state.mode = GAME_MODE_GAME_OVER;
+            }
         }
     }
 }
