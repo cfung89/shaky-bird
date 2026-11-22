@@ -27,7 +27,7 @@ void poll_sensor(void) {
     stateY.x = raw_xyz[1]; // y acceleration
     stateZ.x = raw_xyz[2]; // z acceleration
     for (;;) {
-        osDelay(20);
+        osDelay(10);
         BSP_ACCELERO_AccGetXYZ(raw_xyz);
         sample.timestamp = xTaskGetTickCount(); // time of sensor reading
 

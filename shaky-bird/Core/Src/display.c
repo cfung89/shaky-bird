@@ -8,7 +8,6 @@
 #include "display.h"
 #include "game_logic.h"
 #include "stm32l4xx_hal_def.h"
-#include "stm32l4xx_hal_gpio.h"
 #include "utils.h"
 
 static sb_error_t _render();
@@ -45,11 +44,8 @@ const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS] = {
 };
 
 const char *const ASSET_BIRD[ASSET_BIRD_ROWS] = {
-    " ###### ",
-    "###     ",
-    " ###### ",
-    "     ###",
-    " ###### "
+    " (o>",
+    "_())",
 };
 // clang-format on
 
@@ -65,7 +61,7 @@ void display_start(UART_HandleTypeDef *huart) {
 
     for (;;) {
         if (game_state.mode == GAME_MODE_PLAYING) {
-            osDelay(16);
+            osDelay(10);
         } else {
             osDelay(100);
         }
@@ -210,12 +206,13 @@ static sb_error_t _draw_gameplay(void) {
         }
     }
 
-    // coordinates of bird
-    int16_t bird_row = (int16_t)game_state.player.y;
-    int16_t bird_col = game_state.player.x;
+    // Coordinates of bird
+    int16_t bird_row = (int16_t)game_state.player.y - 1;
+    int16_t bird_col = game_state.player.x - 2;
     if (bird_row > 0 && bird_row < DISPLAY_ROWS - 1 && bird_col > 0 &&
         bird_col < DISPLAY_COLS - 1) {
-        display.current_frame[bird_row][bird_col] = '&';
+        _draw_asset(ASSET_BIRD, ASSET_BIRD_ROWS, ASSET_BIRD_COLS, bird_row,
+                    bird_col);
     }
     return SB_OK;
 }

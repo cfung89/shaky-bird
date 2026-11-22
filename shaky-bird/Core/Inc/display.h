@@ -39,8 +39,8 @@ extern const char *const ASSET_GAME_OVER[ASSET_GAME_OVER_ROWS];
 #define ASSET_SHAKY_BIRD_COLS 80
 extern const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS];
 
-#define ASSET_BIRD_ROWS 5
-#define ASSET_BIRD_COLS 80
+#define ASSET_BIRD_ROWS 2
+#define ASSET_BIRD_COLS 4
 extern const char *const ASSET_BIRD[ASSET_BIRD_ROWS];
 
 #define DISPLAY_HIGH_SCORE_STR "HIGH  SCORE"
@@ -65,7 +65,7 @@ extern const char *const ASSET_BIRD[ASSET_BIRD_ROWS];
 #define DISPLAY_NEUTRAL_BOARD_LEN 20
 
 /* ANSI escape codes */
-#define DISPLAY_CLEAR "\033[2J\033[H"
+#define DISPLAY_CLEAR "\033[2J\033[H\033[?25l"
 
 /* Display functions */
 void display_start(UART_HandleTypeDef * huart);
