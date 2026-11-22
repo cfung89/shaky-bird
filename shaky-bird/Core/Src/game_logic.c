@@ -2,6 +2,7 @@
 #include <cmsis_os.h>
 #include <string.h>
 #include <stdbool.h>
+#include <stdlib.h>
 
 #include "display.h"
 #include "game_logic.h"
@@ -11,8 +12,8 @@
 #define PIPE_START_X 110
 #define PIPE_WIDTH 6
 #define PIPE_GAP_HEIGHT 13
-#define PIPE_GAP_Y_LOW 12
-#define PIPE_GAP_Y_HIGH 20
+#define PIPE_GAP_Y_MIN 12
+#define PIPE_GAP_Y_MAX 20
 #define PIPE_SPAWN_INTERVAL_TICKS 25
 #define BIRD_START_X 20
 #define BIRD_START_Y 20
@@ -26,10 +27,6 @@ static void _update_bird(void);
 static bool _has_collision(void);
 
 static game_state_t game_state = {0};
-
-// TODO: should be in game_state_t, but we should be removing this for
-// randomized pipes in the future
-static bool use_low_gap = true;
 
 void game_loop_start(void) {
     bool is_pressed = false;
@@ -71,10 +68,8 @@ void read_game_state(game_state_t *dest) {
 }
 
 static uint8_t
-next_gap_y(void) { //  alternate between 12 and 20 for pipe height
-    uint8_t gap_y = use_low_gap ? PIPE_GAP_Y_LOW : PIPE_GAP_Y_HIGH;
-    use_low_gap = !use_low_gap;
-    return gap_y;
+get_random(uint8_t min, uint8_t max) {
+    return min + (rand() % (max - min + 1U));
 }
 
 static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
@@ -88,10 +83,11 @@ static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
 }
 
 static void _start_new_game(void) {
+    srand(HAL_GetTick());
+
     game_state.num_pipes = 0;
     game_state.score = 0;
     game_state.spawn_timer = 0;
-    use_low_gap = true;
 
     game_state.player.x = BIRD_START_X;
     game_state.player.y = BIRD_START_Y;
@@ -100,7 +96,7 @@ static void _start_new_game(void) {
                          // better gravity logic
     game_state.player.is_alive = true;
 
-    spawn_pipe(&game_state.pipes[0], next_gap_y());
+    spawn_pipe(&game_state.pipes[0], get_random(PIPE_GAP_Y_MIN, PIPE_GAP_Y_MAX));
     game_state.num_pipes = 1;
 }
 
@@ -158,7 +154,8 @@ static void _update_pipes(void) {
         game_state.spawn_timer = 0;
 
         if (game_state.num_pipes < MAX_ACTIVE_PIPES) {
-            spawn_pipe(&game_state.pipes[game_state.num_pipes], next_gap_y());
+            spawn_pipe(&game_state.pipes[game_state.num_pipes],
+                       get_random(PIPE_GAP_Y_MIN, PIPE_GAP_Y_MAX));
             game_state.num_pipes++;
         }
     }
