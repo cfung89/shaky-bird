@@ -214,6 +214,12 @@ static sb_error_t _draw_gameplay(void) {
         _draw_asset(ASSET_BIRD, ASSET_BIRD_ROWS, ASSET_BIRD_COLS, bird_row,
                     bird_col);
     }
+
+    char score[13];
+    int score_len = snprintf(score, sizeof(score), "SCORE: %u",
+                             (unsigned int)game_state.score);
+    if (score_len <= 0) { return SB_DISPLAY_ERROR; }
+    _draw_string(score, score_len, 1, 2);
     return SB_OK;
 }
 
