@@ -10,7 +10,7 @@ extern "C" {
 #include <stdint.h>
 
 // Period value, in ms, for TIM2.
-#define TIMER2_PERIOD 100
+#define TIMER2_PERIOD 2721
 
 // Max length of data to send through async USART2.
 #define MAX_UART_MSG_LEN 50
@@ -68,7 +68,7 @@ extern const char *const ASSET_BIRD[ASSET_BIRD_ROWS];
 #define DISPLAY_CLEAR "\033[2J\033[H\033[?25l"
 
 /* Display functions */
-void display_start(UART_HandleTypeDef * huart);
+void display_start(UART_HandleTypeDef *huart);
 
 #ifdef __cplusplus
 }
