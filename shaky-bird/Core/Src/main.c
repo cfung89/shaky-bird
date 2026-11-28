@@ -24,6 +24,7 @@
 /* USER CODE BEGIN Includes */
 #include "arm_math.h"
 #include "game_logic.h"
+#include "audio.h"
 #include "stm32l4s5i_iot01_accelero.h"
 #include "stm32l4xx_hal_gpio.h"
 #include <stdbool.h>
@@ -45,6 +46,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define C6_FREQUENCY 1047
 
 /* USER CODE END PD */
 
@@ -55,6 +57,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 DAC_HandleTypeDef hdac1;
+DMA_HandleTypeDef hdma_dac1_ch1;
 
 I2C_HandleTypeDef hi2c2;
 
@@ -74,6 +77,7 @@ osThreadId ErrorTaskHandle;
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
+static void MX_DMA_Init(void);
 static void MX_I2C2_Init(void);
 static void MX_USART1_UART_Init(void);
 static void MX_DAC1_Init(void);
@@ -129,11 +133,15 @@ int main(void) {
 
     /* Initialize all configured peripherals */
     MX_GPIO_Init();
+    MX_DMA_Init();
     MX_I2C2_Init();
     MX_USART1_UART_Init();
     MX_DAC1_Init();
     MX_TIM2_Init();
     /* USER CODE BEGIN 2 */
+    generate_soundwave(C6_FREQUENCY); // audio task
+    init_sound_dma(&hdac1);           // audio task
+    HAL_TIM_Base_Start_IT(&htim2);    // the _IT is to start in interrupt mode
 
     /* USER CODE END 2 */
 
@@ -157,18 +165,18 @@ int main(void) {
     }
     /* USER CODE END RTOS_QUEUES */
 
-  /* Create the thread(s) */
-  /* definition and creation of LogicTask */
-  osThreadDef(LogicTask, LogicTaskStart, osPriorityNormal, 0, 256);
-  LogicTaskHandle = osThreadCreate(osThread(LogicTask), NULL);
+    /* Create the thread(s) */
+    /* definition and creation of LogicTask */
+    osThreadDef(LogicTask, LogicTaskStart, osPriorityNormal, 0, 256);
+    LogicTaskHandle = osThreadCreate(osThread(LogicTask), NULL);
 
-  /* definition and creation of SensorTask */
-  osThreadDef(SensorTask, SensorTaskStart, osPriorityNormal, 0, 256);
-  SensorTaskHandle = osThreadCreate(osThread(SensorTask), NULL);
+    /* definition and creation of SensorTask */
+    osThreadDef(SensorTask, SensorTaskStart, osPriorityNormal, 0, 256);
+    SensorTaskHandle = osThreadCreate(osThread(SensorTask), NULL);
 
-  /* definition and creation of DisplayTask */
-  osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 512);
-  DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
+    /* definition and creation of DisplayTask */
+    osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 512);
+    DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
 
     /* definition and creation of AudioTask */
     osThreadDef(AudioTask, AudioTaskStart, osPriorityNormal, 0, 128);
@@ -267,7 +275,7 @@ static void MX_DAC1_Init(void) {
     /** DAC channel OUT1 config
      */
     sConfig.DAC_SampleAndHold = DAC_SAMPLEANDHOLD_DISABLE;
-    sConfig.DAC_Trigger = DAC_TRIGGER_NONE;
+    sConfig.DAC_Trigger = DAC_TRIGGER_T2_TRGO;
     sConfig.DAC_HighFrequency = DAC_HIGH_FREQUENCY_INTERFACE_MODE_ABOVE_80MHZ;
     sConfig.DAC_OutputBuffer = DAC_OUTPUTBUFFER_ENABLE;
     sConfig.DAC_ConnectOnChipPeripheral = DAC_CHIPCONNECT_DISABLE;
@@ -340,7 +348,7 @@ static void MX_TIM2_Init(void) {
     htim2.Instance = TIM2;
     htim2.Init.Prescaler = 0;
     htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-    htim2.Init.Period = 4294967295;
+    htim2.Init.Period = TIMER2_PERIOD;
     htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
     htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
     if (HAL_TIM_Base_Init(&htim2) != HAL_OK) { Error_Handler(); }
@@ -398,6 +406,21 @@ static void MX_USART1_UART_Init(void) {
     /* USER CODE BEGIN USART1_Init 2 */
 
     /* USER CODE END USART1_Init 2 */
+}
+
+/**
+ * Enable DMA controller clock
+ */
+static void MX_DMA_Init(void) {
+
+    /* DMA controller clock enable */
+    __HAL_RCC_DMAMUX1_CLK_ENABLE();
+    __HAL_RCC_DMA1_CLK_ENABLE();
+
+    /* DMA interrupt init */
+    /* DMA1_Channel1_IRQn interrupt configuration */
+    HAL_NVIC_SetPriority(DMA1_Channel1_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(DMA1_Channel1_IRQn);
 }
 
 /**
@@ -505,9 +528,10 @@ void DisplayTaskStart(void const *argument) {
 void AudioTaskStart(void const *argument) {
     /* USER CODE BEGIN AudioTaskStart */
     /* Infinite loop */
-    for (;;) {
-        osDelay(1);
-    }
+    audio_main(&hdac1);
+    // for (;;) {
+    //     osDelay(1);
+    // }
     /* USER CODE END AudioTaskStart */
 }
 
