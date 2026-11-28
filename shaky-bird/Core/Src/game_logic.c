@@ -138,6 +138,7 @@ static void _handle_flick(void) {
            xQueueReceive(sensor_queue, &sample, 0) == pdPASS) {
         if (detect_flick(sample.z)) {
             game_state.player.y -= BIRD_FLAP_DISTANCE;
+            game_state.jumped = true;
         }
     }
 }

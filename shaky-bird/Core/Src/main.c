@@ -139,9 +139,11 @@ int main(void) {
     MX_DAC1_Init();
     MX_TIM2_Init();
     /* USER CODE BEGIN 2 */
-    generate_soundwave(C6_FREQUENCY); // audio task
-    init_sound_dma(&hdac1);           // audio task
-    HAL_TIM_Base_Start_IT(&htim2);    // the _IT is to start in interrupt mode
+    // Audio task preparation
+    generate_soundwave(C6_FREQUENCY);
+    init_audio_task(&hdac1);
+    start_dma();
+    HAL_TIM_Base_Start_IT(&htim2); // the _IT is to start in interrupt mode
 
     /* USER CODE END 2 */
 

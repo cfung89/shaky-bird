@@ -4,10 +4,13 @@
 #include <stdint.h>
 
 #include "arm_math.h"
+#include "stm32l4xx_hal_dac.h"
 
 #define SINE_ARRAY_MAX_LENGTH                                                  \
     50 // considering we want from ranges 1khz to 2khz, 44.1khz sampling rate /
        // 1khz = at max 44
+
+DAC_HandleTypeDef *hdac1_ptr;
 
 float amplitude = UINT8_MAX / 2;
 uint32_t sine_array[SINE_ARRAY_MAX_LENGTH] = {0};
@@ -24,12 +27,14 @@ void generate_soundwave(int frequency) {
     }
 }
 
-void play_sound() {}
+void init_audio_task(DAC_HandleTypeDef *p_hdac1) { hdac1_ptr = p_hdac1; }
 
-void init_sound_dma(DAC_HandleTypeDef *hdac1) {
-    HAL_DAC_Start_DMA(hdac1, DAC_CHANNEL_1, sine_array, sine_array_samples,
+void start_dma() {
+    HAL_DAC_Start_DMA(hdac1_ptr, DAC_CHANNEL_1, sine_array, sine_array_samples,
                       DAC_ALIGN_8B_R);
 }
+
+void stop_dma() { HAL_DAC_Stop_DMA(hdac1_ptr, DAC_CHANNEL_1); }
 
 void audio_main(DAC_HandleTypeDef *hdac1) {
     for (;;) {

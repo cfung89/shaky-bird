@@ -10,7 +10,9 @@ extern "C" {
 #define AUDIO_SAMPLE_RATE_HZ 48000U
 
 void audio_main(DAC_HandleTypeDef *hdac1);
-void init_sound_dma(DAC_HandleTypeDef *hdac1);
+void init_audio_task(DAC_HandleTypeDef *hdac1);
+void start_dma();
+void stop_dma();
 void generate_soundwave(int frequency);
 
 #ifdef __cplusplus
