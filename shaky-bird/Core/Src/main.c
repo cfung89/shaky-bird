@@ -142,7 +142,6 @@ int main(void) {
     // Audio task preparation
     generate_soundwave(C6_FREQUENCY);
     init_audio_task(&hdac1);
-    start_dma();
     HAL_TIM_Base_Start_IT(&htim2); // the _IT is to start in interrupt mode
 
     /* USER CODE END 2 */

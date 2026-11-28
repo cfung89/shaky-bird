@@ -49,7 +49,6 @@ typedef struct {
     uint16_t high_score;
 
     uint32_t spawn_timer; // Ticks elapsed since last pipe spawn
-    bool jumped;
 } game_state_t;
 
 void game_loop_start(void);

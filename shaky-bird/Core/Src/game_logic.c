@@ -5,6 +5,7 @@
 
 #include "display.h"
 #include "game_logic.h"
+#include "audio.h"
 #include "sensor.h"
 #include "stm32l4xx_hal_gpio.h"
 
@@ -31,10 +32,23 @@ static game_state_t game_state = {0};
 // randomized pipes in the future
 static bool use_low_gap = true;
 
+// putting the timer for jumping here instead of gamestate since no other thread
+// requires this knowledge
+const static int jump_sound_timer = 1;
+static int jump_sound_remaining = jump_sound_timer;
+
 void game_loop_start(void) {
     bool is_pressed = false;
     for (;;) {
         osDelay(100);
+
+        // handling jumping audio
+        if (jump_sound_remaining <= 0) {
+            jump_sound_remaining = jump_sound_timer;
+            stop_dma();
+        } else {
+            jump_sound_remaining--;
+        }
 
         GPIO_PinState button_status = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13);
         if (button_status == 0) {
@@ -138,7 +152,7 @@ static void _handle_flick(void) {
            xQueueReceive(sensor_queue, &sample, 0) == pdPASS) {
         if (detect_flick(sample.z)) {
             game_state.player.y -= BIRD_FLAP_DISTANCE;
-            game_state.jumped = true;
+            start_dma();
         }
     }
 }
