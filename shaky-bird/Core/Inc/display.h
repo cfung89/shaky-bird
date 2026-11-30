@@ -9,6 +9,8 @@ extern "C" {
 #include <stm32l4xx_hal_uart.h>
 #include <stdint.h>
 
+#include "utils.h"
+
 // Period value, in ms, for TIM2.
 #define TIMER2_PERIOD 2721
 
@@ -16,9 +18,6 @@ extern "C" {
 #define MAX_UART_MSG_LEN 50
 
 #define UART_TIMEOUT 50
-
-#define DISPLAY_COLS 120
-#define DISPLAY_ROWS 40
 
 typedef struct {
     UART_HandleTypeDef *bus;
@@ -39,8 +38,8 @@ extern const char *const ASSET_GAME_OVER[ASSET_GAME_OVER_ROWS];
 #define ASSET_SHAKY_BIRD_COLS 80
 extern const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS];
 
-#define ASSET_BIRD_ROWS 2
-#define ASSET_BIRD_COLS 4
+#define ASSET_BIRD_ROWS BIRD_HEIGHT
+#define ASSET_BIRD_COLS BIRD_WIDTH
 extern const char *const ASSET_BIRD[ASSET_BIRD_ROWS];
 
 #define DISPLAY_HIGH_SCORE_STR "HIGH  SCORE"

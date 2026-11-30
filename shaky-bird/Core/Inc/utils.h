@@ -30,6 +30,12 @@ void error_callback(sb_error_t err);
 #define BUTTON_PIN GPIO_PIN_13
 #define LED_PIN GPIO_PIN_14
 
+#define DISPLAY_COLS 120
+#define DISPLAY_ROWS 40
+
+#define BIRD_HEIGHT 2
+#define BIRD_WIDTH 4
+
 #ifdef __cplusplus
 }
 #endif
