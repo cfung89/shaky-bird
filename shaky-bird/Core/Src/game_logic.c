@@ -130,7 +130,10 @@ static bool _has_collision(void) {
         bool outside_pipe_gap =
             bird_y < pipe->gap_y || bird_y >= pipe->gap_y + pipe->gap_height;
 
-        if (within_pipe_width && outside_pipe_gap) { return true; }
+        if (within_pipe_width && outside_pipe_gap) {
+            play_sound(FAIL);
+            return true;
+        }
     }
 
     return false;
