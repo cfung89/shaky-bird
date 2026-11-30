@@ -32,14 +32,9 @@ static game_state_t game_state = {0};
 // randomized pipes in the future
 static bool use_low_gap = true;
 
-// putting the timer for jumping here instead of gamestate since no other thread
-// requires this knowledge
-const static int jump_sound_timer = 1;
-static int jump_sound_remaining = jump_sound_timer;
-
 // limit to how fast user can make the bird jump
-const static int jump_limit = 2; // in frames
-static int jump_limit_remaining = jump_limit;
+// const static int jump_limit = 1; // in frames
+// static int jump_limit_remaining = jump_limit;
 
 void game_loop_start(void) {
     bool is_pressed = false;
@@ -69,7 +64,6 @@ void game_loop_start(void) {
             if (_has_collision()) {
                 game_state.player.is_alive = false;
                 game_state.mode = GAME_MODE_GAME_OVER;
-                stop_dma(); // stop playing sound
             }
         }
     }
@@ -136,7 +130,10 @@ static bool _has_collision(void) {
         bool outside_pipe_gap =
             bird_y < pipe->gap_y || bird_y >= pipe->gap_y + pipe->gap_height;
 
-        if (within_pipe_width && outside_pipe_gap) { return true; }
+        if (within_pipe_width && outside_pipe_gap) {
+            play_sound(FAIL);
+            return true;
+        }
     }
 
     return false;
@@ -145,26 +142,11 @@ static bool _has_collision(void) {
 static void _handle_flick(void) {
     sensor_data_t sample;
 
-    // handling jumping audio
-    if (jump_sound_remaining <= 0) {
-        jump_sound_remaining = jump_sound_timer;
-        stop_dma();
-    } else {
-        jump_sound_remaining--;
-    }
-
-    // check if bird is allowed to jump. if not, return
-    if (jump_limit_remaining > 0) {
-        jump_limit_remaining--;
-        return;
-    }
-
     while (sensor_queue != NULL &&
            xQueueReceive(sensor_queue, &sample, 0) == pdPASS) {
         if (detect_flick(sample.z)) {
+            play_sound(JUMP); // play jump sound
             game_state.player.y -= BIRD_FLAP_DISTANCE;
-            start_dma();                       // play jump sound
-            jump_limit_remaining = jump_limit; // start jump limit delay
         }
     }
 }
@@ -176,6 +158,7 @@ static void _update_pipes(void) {
         pipe_t *pipe = &game_state.pipes[i];
         if (!pipe->scored && pipe->x + pipe->width <= game_state.player.x) {
             pipe->scored = true;
+            play_sound(PASS);
             game_state.score++;
         }
     }
