@@ -1,13 +1,13 @@
-#include <main.h>
-#include <cmsis_os.h>
-#include <string.h>
-#include <stdbool.h>
-
+#include "main.h"
+#include "cmsis_os.h"
 #include "display.h"
 #include "game_logic.h"
 #include "audio.h"
 #include "sensor.h"
 #include "stm32l4xx_hal_gpio.h"
+
+#include <string.h>
+#include <stdbool.h>
 
 #define PIPE_START_X 110
 #define PIPE_WIDTH 6
@@ -19,6 +19,8 @@
 #define BIRD_START_Y 20
 #define BIRD_FALL_SPEED 0.5f
 #define BIRD_FLAP_DISTANCE 4
+
+#define FRAMERATE 100
 
 static void _start_new_game(void);
 static void _handle_flick(void);
@@ -32,14 +34,10 @@ static game_state_t game_state = {0};
 // randomized pipes in the future
 static bool use_low_gap = true;
 
-// limit to how fast user can make the bird jump
-// const static int jump_limit = 1; // in frames
-// static int jump_limit_remaining = jump_limit;
-
 void game_loop_start(void) {
     bool is_pressed = false;
     for (;;) {
-        osDelay(100);
+        osDelay(FRAMERATE);
 
         GPIO_PinState button_status = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13);
         if (button_status == 0) {
@@ -70,9 +68,9 @@ void game_loop_start(void) {
 }
 
 void read_game_state(game_state_t *dest) {
-    // TODO: mutex lock game state
+    osMutexWait(game_state_mutexHandle, 100);
     if (dest != NULL) { memcpy(dest, &game_state, sizeof(game_state)); }
-    // TODO: mutex unlock games state
+    osMutexRelease(game_state_mutexHandle);
 }
 
 static uint8_t
@@ -93,6 +91,7 @@ static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
 }
 
 static void _start_new_game(void) {
+    osMutexWait(game_state_mutexHandle, 100);
     game_state.num_pipes = 0;
     game_state.score = 0;
     game_state.spawn_timer = 0;
@@ -107,6 +106,7 @@ static void _start_new_game(void) {
 
     spawn_pipe(&game_state.pipes[0], next_gap_y());
     game_state.num_pipes = 1;
+    osMutexRelease(game_state_mutexHandle);
 }
 
 static void _move_pipes(void) {
@@ -115,7 +115,11 @@ static void _move_pipes(void) {
     }
 }
 
-static void _update_bird(void) { game_state.player.y += game_state.player.vy; }
+static void _update_bird(void) {
+    osMutexWait(game_state_mutexHandle, 100);
+    game_state.player.y += game_state.player.vy;
+    osMutexRelease(game_state_mutexHandle);
+}
 
 static bool _has_collision(void) {
     int16_t bird_x = game_state.player.x;
@@ -146,7 +150,9 @@ static void _handle_flick(void) {
            xQueueReceive(sensor_queue, &sample, 0) == pdPASS) {
         if (detect_flick(sample.z)) {
             play_sound(JUMP); // play jump sound
+            osMutexWait(game_state_mutexHandle, 100);
             game_state.player.y -= BIRD_FLAP_DISTANCE;
+            osMutexRelease(game_state_mutexHandle);
         }
     }
 }
@@ -154,6 +160,7 @@ static void _handle_flick(void) {
 static void _update_pipes(void) {
     _move_pipes();
 
+    osMutexWait(game_state_mutexHandle, 100);
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         pipe_t *pipe = &game_state.pipes[i];
         if (!pipe->scored && pipe->x + pipe->width <= game_state.player.x) {
@@ -172,4 +179,5 @@ static void _update_pipes(void) {
             game_state.num_pipes++;
         }
     }
+    osMutexRelease(game_state_mutexHandle);
 }
