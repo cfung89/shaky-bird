@@ -176,6 +176,7 @@ static void _update_pipes(void) {
         pipe_t *pipe = &game_state.pipes[i];
         if (!pipe->scored && pipe->x + pipe->width <= game_state.player.x) {
             pipe->scored = true;
+            play_sound(PASS);
             game_state.score++;
         }
     }

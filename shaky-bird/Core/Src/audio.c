@@ -2,7 +2,10 @@
 #include "cmsis_os.h"
 #include "arm_math.h"
 
-#define C6_FREQUENCY 1046
+#define JUMP_NOTE_FREQUENCY 520
+#define PASS_NOTE_FREQUENCY 1046
+#define FAIL_NOTE_FREQUENCY 520
+
 #define SINE_ARRAY_MAX_LENGTH                                                  \
     50 // considering we want from ranges 1khz to 2khz, 44.1khz sampling rate /
        // 1khz = at max 44
@@ -33,9 +36,9 @@ void generate_soundwave(int frequency, uint32_t *array) {
 
 void init_audio_task(DAC_HandleTypeDef *p_hdac1) {
     hdac1_ptr = p_hdac1;
-    generate_soundwave(C6_FREQUENCY, jump_sound_array);
-    generate_soundwave(C6_FREQUENCY, pass_sound_array);
-    generate_soundwave(C6_FREQUENCY, fail_sound_array);
+    generate_soundwave(JUMP_NOTE_FREQUENCY, jump_sound_array);
+    generate_soundwave(PASS_NOTE_FREQUENCY, pass_sound_array);
+    generate_soundwave(FAIL_NOTE_FREQUENCY, fail_sound_array);
 }
 
 void play_sound(enum SOUNDS sound) {
