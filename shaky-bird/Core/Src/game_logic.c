@@ -20,6 +20,8 @@
 #define BIRD_FALL_SPEED 0.5f
 #define BIRD_FLAP_DISTANCE 4
 
+#define FRAMERATE 100
+
 static void _start_new_game(void);
 static void _handle_flick(void);
 static void _update_pipes(void);
@@ -35,7 +37,7 @@ static bool use_low_gap = true;
 void game_loop_start(void) {
     bool is_pressed = false;
     for (;;) {
-        osDelay(100);
+        osDelay(FRAMERATE);
 
         GPIO_PinState button_status = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13);
         if (button_status == 0) {
