@@ -1,5 +1,8 @@
 #include <main.h>
 #include <cmsis_os.h>
+#include <stm32l4xx_hal_gpio.h>
+#include "task.h"
+
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -8,7 +11,6 @@
 #include "game_logic.h"
 #include "audio.h"
 #include "sensor.h"
-#include "stm32l4xx_hal_gpio.h"
 
 #define PIPE_START_X 110
 #define PIPE_WIDTH 6
@@ -21,11 +23,12 @@
 #define BIRD_FALL_SPEED 0.5f
 #define BIRD_FLAP_DISTANCE 4
 
-static void _start_new_game(void);
-static void _handle_flick(void);
-static void _update_pipes(void);
-static void _update_bird(void);
-static bool _has_collision(void);
+static void start_new_game(void);
+static void handle_flick(void);
+static void update_pipes(void);
+static void update_bird(void);
+static bool has_collision(void);
+static void move_pipes(void);
 
 static game_state_t game_state = {0};
 
@@ -38,31 +41,23 @@ static bool use_low_gap = true;
 // static int jump_limit_remaining = jump_limit;
 
 void game_loop_start(void) {
-    bool is_pressed = false;
     for (;;) {
         osDelay(100);
 
-        GPIO_PinState button_status = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13);
-        if (button_status == 0) {
-            if (is_pressed == false) {
-                is_pressed = true;
-                if (game_state.mode == GAME_MODE_MENU ||
-                    game_state.mode == GAME_MODE_GAME_OVER) {
-                    _start_new_game();
-                    game_state.mode = GAME_MODE_PLAYING;
-                }
-            } else {
-                continue;
+        // non blocking check
+        if (ulTaskNotifyTake(pdTRUE, 0) > 0) {
+            if (game_state.mode == GAME_MODE_MENU ||
+                game_state.mode == GAME_MODE_GAME_OVER) {
+                start_new_game();
+                game_state.mode = GAME_MODE_PLAYING;
             }
-        } else {
-            is_pressed = false;
         }
 
         if (game_state.mode == GAME_MODE_PLAYING) {
-            _handle_flick();
-            _update_bird();
-            _update_pipes();
-            if (_has_collision()) {
+            handle_flick();
+            update_bird();
+            update_pipes();
+            if (has_collision()) {
                 game_state.player.is_alive = false;
                 game_state.mode = GAME_MODE_GAME_OVER;
             }
@@ -76,8 +71,7 @@ void read_game_state(game_state_t *dest) {
     // TODO: mutex unlock games state
 }
 
-static uint8_t
-get_random(uint8_t min, uint8_t max) {
+static uint8_t get_random(uint8_t min, uint8_t max) {
     return min + (rand() % (max - min + 1U));
 }
 
@@ -91,7 +85,7 @@ static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
     pipe->scored = false;
 }
 
-static void _start_new_game(void) {
+static void start_new_game(void) {
     srand(HAL_GetTick());
 
     game_state.num_pipes = 0;
@@ -100,24 +94,24 @@ static void _start_new_game(void) {
 
     game_state.player.x = BIRD_START_X;
     game_state.player.y = BIRD_START_Y;
-    game_state.player.vy =
-        BIRD_FALL_SPEED; // TODO: might need to make vy not constant to imitate
-                         // better gravity logic
+    // TODO: might need to make vy not constant to imitate better gravity logic
+    game_state.player.vy = BIRD_FALL_SPEED;
     game_state.player.is_alive = true;
 
-    spawn_pipe(&game_state.pipes[0], get_random(PIPE_GAP_Y_MIN, PIPE_GAP_Y_MAX));
+    spawn_pipe(&game_state.pipes[0],
+               get_random(PIPE_GAP_Y_MIN, PIPE_GAP_Y_MAX));
     game_state.num_pipes = 1;
 }
 
-static void _move_pipes(void) {
+static void move_pipes(void) {
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         game_state.pipes[i].x--;
     }
 }
 
-static void _update_bird(void) { game_state.player.y += game_state.player.vy; }
+static void update_bird(void) { game_state.player.y += game_state.player.vy; }
 
-static bool _has_collision(void) {
+static bool has_collision(void) {
     int16_t bird_x = game_state.player.x;
     int16_t bird_y = (int16_t)game_state.player.y;
 
@@ -139,7 +133,7 @@ static bool _has_collision(void) {
     return false;
 }
 
-static void _handle_flick(void) {
+static void handle_flick(void) {
     sensor_data_t sample;
 
     while (sensor_queue != NULL &&
@@ -151,8 +145,8 @@ static void _handle_flick(void) {
     }
 }
 
-static void _update_pipes(void) {
-    _move_pipes();
+static void update_pipes(void) {
+    move_pipes();
 
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         pipe_t *pipe = &game_state.pipes[i];

@@ -22,13 +22,16 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "game_logic.h"
-#include "audio.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "portmacro.h"
+#include "task.h"
+
+#include "audio.h"
+#include "game_logic.h"
 #include "display.h"
 #include "sensor.h"
 #include "utils.h"
@@ -89,11 +92,25 @@ void ErrorTaskStart(void const *argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-// TODO: write the callbacks
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) { return; }
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
+    if (GPIO_Pin == BUTTON_PIN) {
+        // handle button being triggered multiple times too fast
+        static uint32_t last_tick = 0;
+        uint32_t now = HAL_GetTick();
+        if ((now - last_tick) <= 200) { return; }
+
+        last_tick = now;
+        BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+        // Increments LogicTask priority by 1; if LogicTask has highest
+        // priority, set xHigherPriorityTaskWoken to pdTRUE.
+        vTaskNotifyGiveFromISR(LogicTaskHandle, &xHigherPriorityTaskWoken);
+        // if xHigherPriorityTaskWoken == pdTrue, switch straight to LogicTask.
+        portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    }
+}
 
 void error_callback(sb_error_t err) {
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(GPIOB, LED_PIN, GPIO_PIN_SET);
     return;
 }
 /* USER CODE END 0 */

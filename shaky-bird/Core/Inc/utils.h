@@ -7,6 +7,8 @@ extern "C" {
 
 #include <stdint.h>
 
+#include "stm32l4xx_hal_gpio.h"
+
 // CMSIS-DSP
 #define ARM_MATH_CM4
 
@@ -24,6 +26,9 @@ typedef enum sb_error_t {
 } sb_error_t;
 
 void error_callback(sb_error_t err);
+
+#define BUTTON_PIN GPIO_PIN_13
+#define LED_PIN GPIO_PIN_14
 
 #ifdef __cplusplus
 }
