@@ -63,6 +63,8 @@ void init_audio_task(DAC_HandleTypeDef *p_hdac1) {
     generate_soundwave(FAIL_NOTE4_FREQUENCY, fail_sound_array_4);
 }
 
+// plays the requested sound. stops DMA at the start,
+// re-enables it to play the sound, and stops it again
 void play_sound(enum SOUNDS sound) {
     HAL_DAC_Stop_DMA(hdac1_ptr, DAC_CHANNEL_1);
     switch (sound) {

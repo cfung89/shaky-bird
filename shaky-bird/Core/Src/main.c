@@ -65,6 +65,7 @@ osThreadId SensorTaskHandle;
 osThreadId DisplayTaskHandle;
 osThreadId AudioTaskHandle;
 osThreadId ErrorTaskHandle;
+osMutexId game_state_mutexHandle;
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -139,6 +140,11 @@ int main(void) {
     HAL_TIM_Base_Start_IT(&htim2); // the _IT is to start in interrupt mode
 
     /* USER CODE END 2 */
+
+    /* Create the mutex(es) */
+    /* definition and creation of game_state_mutex */
+    osMutexDef(game_state_mutex);
+    game_state_mutexHandle = osMutexCreate(osMutex(game_state_mutex));
 
     /* USER CODE BEGIN RTOS_MUTEX */
     /* add mutexes, ... */
@@ -343,7 +349,7 @@ static void MX_TIM2_Init(void) {
     htim2.Instance = TIM2;
     htim2.Init.Prescaler = 0;
     htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-    htim2.Init.Period = TIMER2_PERIOD;
+    htim2.Init.Period = 2721;
     htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
     htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
     if (HAL_TIM_Base_Init(&htim2) != HAL_OK) { Error_Handler(); }
@@ -358,7 +364,6 @@ static void MX_TIM2_Init(void) {
         Error_Handler();
     }
     /* USER CODE BEGIN TIM2_Init 2 */
-    htim2.Init.Period = TIMER2_PERIOD;
 
     /* USER CODE END TIM2_Init 2 */
 }

@@ -32,10 +32,6 @@ static game_state_t game_state = {0};
 // randomized pipes in the future
 static bool use_low_gap = true;
 
-// limit to how fast user can make the bird jump
-// const static int jump_limit = 1; // in frames
-// static int jump_limit_remaining = jump_limit;
-
 void game_loop_start(void) {
     bool is_pressed = false;
     for (;;) {
