@@ -22,14 +22,10 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "arm_math.h"
 #include "game_logic.h"
 #include "audio.h"
-#include "stm32l4s5i_iot01_accelero.h"
-#include "stm32l4xx_hal_gpio.h"
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -46,7 +42,6 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define C6_FREQUENCY 1047
 
 /* USER CODE END PD */
 
@@ -140,7 +135,6 @@ int main(void) {
     MX_TIM2_Init();
     /* USER CODE BEGIN 2 */
     // Audio task preparation
-    generate_soundwave(C6_FREQUENCY);
     init_audio_task(&hdac1);
     HAL_TIM_Base_Start_IT(&htim2); // the _IT is to start in interrupt mode
 

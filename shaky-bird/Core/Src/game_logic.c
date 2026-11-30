@@ -69,7 +69,7 @@ void game_loop_start(void) {
             if (_has_collision()) {
                 game_state.player.is_alive = false;
                 game_state.mode = GAME_MODE_GAME_OVER;
-                stop_dma(); // stop playing sound
+                stop_all_sounds(); // stop playing sound
             }
         }
     }
@@ -148,7 +148,7 @@ static void _handle_flick(void) {
     // handling jumping audio
     if (jump_sound_remaining <= 0) {
         jump_sound_remaining = jump_sound_timer;
-        stop_dma();
+        stop_all_sounds();
     } else {
         jump_sound_remaining--;
     }
@@ -163,7 +163,7 @@ static void _handle_flick(void) {
            xQueueReceive(sensor_queue, &sample, 0) == pdPASS) {
         if (detect_flick(sample.z)) {
             game_state.player.y -= BIRD_FLAP_DISTANCE;
-            start_dma();                       // play jump sound
+            play_sound(JUMP);                  // play jump sound
             jump_limit_remaining = jump_limit; // start jump limit delay
         }
     }
