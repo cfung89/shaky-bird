@@ -33,8 +33,8 @@ static game_state_t game_state = {0};
 static bool use_low_gap = true;
 
 // limit to how fast user can make the bird jump
-const static int jump_limit = 2; // in frames
-static int jump_limit_remaining = jump_limit;
+// const static int jump_limit = 1; // in frames
+// static int jump_limit_remaining = jump_limit;
 
 void game_loop_start(void) {
     bool is_pressed = false;
@@ -64,7 +64,6 @@ void game_loop_start(void) {
             if (_has_collision()) {
                 game_state.player.is_alive = false;
                 game_state.mode = GAME_MODE_GAME_OVER;
-                stop_all_sounds(); // stop playing sound
             }
         }
     }
@@ -140,18 +139,11 @@ static bool _has_collision(void) {
 static void _handle_flick(void) {
     sensor_data_t sample;
 
-    // check if bird is allowed to jump. if not, return
-    if (jump_limit_remaining > 0) {
-        jump_limit_remaining--;
-        return;
-    }
-
     while (sensor_queue != NULL &&
            xQueueReceive(sensor_queue, &sample, 0) == pdPASS) {
         if (detect_flick(sample.z)) {
+            play_sound(JUMP); // play jump sound
             game_state.player.y -= BIRD_FLAP_DISTANCE;
-            play_sound(JUMP);                  // play jump sound
-            jump_limit_remaining = jump_limit; // start jump limit delay
         }
     }
 }
