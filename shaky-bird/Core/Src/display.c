@@ -61,7 +61,7 @@ void display_start(UART_HandleTypeDef *huart) {
 
     for (;;) {
         if (game_state.mode == GAME_MODE_PLAYING) {
-            osDelay(10);
+            osDelay(1);
         } else {
             osDelay(100);
         }
