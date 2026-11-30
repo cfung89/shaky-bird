@@ -1,13 +1,13 @@
-#include <main.h>
-#include <cmsis_os.h>
-#include <string.h>
-#include <stdbool.h>
-
+#include "main.h"
+#include "cmsis_os.h"
 #include "display.h"
 #include "game_logic.h"
 #include "audio.h"
 #include "sensor.h"
 #include "stm32l4xx_hal_gpio.h"
+
+#include <string.h>
+#include <stdbool.h>
 
 #define PIPE_START_X 110
 #define PIPE_WIDTH 6
@@ -66,9 +66,9 @@ void game_loop_start(void) {
 }
 
 void read_game_state(game_state_t *dest) {
-    // TODO: mutex lock game state
+    osMutexWait(game_state_mutexHandle, 100);
     if (dest != NULL) { memcpy(dest, &game_state, sizeof(game_state)); }
-    // TODO: mutex unlock games state
+    osMutexRelease(game_state_mutexHandle);
 }
 
 static uint8_t
