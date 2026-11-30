@@ -89,6 +89,7 @@ static void spawn_pipe(pipe_t *pipe, uint8_t gap_y) {
 }
 
 static void _start_new_game(void) {
+    osMutexWait(game_state_mutexHandle, 100);
     game_state.num_pipes = 0;
     game_state.score = 0;
     game_state.spawn_timer = 0;
@@ -103,6 +104,7 @@ static void _start_new_game(void) {
 
     spawn_pipe(&game_state.pipes[0], next_gap_y());
     game_state.num_pipes = 1;
+    osMutexRelease(game_state_mutexHandle);
 }
 
 static void _move_pipes(void) {
@@ -111,7 +113,11 @@ static void _move_pipes(void) {
     }
 }
 
-static void _update_bird(void) { game_state.player.y += game_state.player.vy; }
+static void _update_bird(void) {
+    osMutexWait(game_state_mutexHandle, 100);
+    game_state.player.y += game_state.player.vy;
+    osMutexRelease(game_state_mutexHandle);
+}
 
 static bool _has_collision(void) {
     int16_t bird_x = game_state.player.x;
@@ -142,7 +148,9 @@ static void _handle_flick(void) {
            xQueueReceive(sensor_queue, &sample, 0) == pdPASS) {
         if (detect_flick(sample.z)) {
             play_sound(JUMP); // play jump sound
+            osMutexWait(game_state_mutexHandle, 100);
             game_state.player.y -= BIRD_FLAP_DISTANCE;
+            osMutexRelease(game_state_mutexHandle);
         }
     }
 }
@@ -150,6 +158,7 @@ static void _handle_flick(void) {
 static void _update_pipes(void) {
     _move_pipes();
 
+    osMutexWait(game_state_mutexHandle, 100);
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         pipe_t *pipe = &game_state.pipes[i];
         if (!pipe->scored && pipe->x + pipe->width <= game_state.player.x) {
@@ -168,4 +177,5 @@ static void _update_pipes(void) {
             game_state.num_pipes++;
         }
     }
+    osMutexRelease(game_state_mutexHandle);
 }
