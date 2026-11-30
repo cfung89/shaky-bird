@@ -32,11 +32,6 @@ static game_state_t game_state = {0};
 // randomized pipes in the future
 static bool use_low_gap = true;
 
-// putting the timer for jumping here instead of gamestate since no other thread
-// requires this knowledge
-const static int jump_sound_timer = 1;
-static int jump_sound_remaining = jump_sound_timer;
-
 // limit to how fast user can make the bird jump
 const static int jump_limit = 2; // in frames
 static int jump_limit_remaining = jump_limit;
@@ -144,14 +139,6 @@ static bool _has_collision(void) {
 
 static void _handle_flick(void) {
     sensor_data_t sample;
-
-    // handling jumping audio
-    if (jump_sound_remaining <= 0) {
-        jump_sound_remaining = jump_sound_timer;
-        stop_all_sounds();
-    } else {
-        jump_sound_remaining--;
-    }
 
     // check if bird is allowed to jump. if not, return
     if (jump_limit_remaining > 0) {
