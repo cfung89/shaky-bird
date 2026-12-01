@@ -1,6 +1,7 @@
-#include "audio.h"
-#include "cmsis_os.h"
 #include "arm_math.h"
+#include "cmsis_os.h"
+
+#include "audio.h"
 
 #define JUMP_NOTE_FREQUENCY 520
 #define PASS_NOTE_FREQUENCY 660
