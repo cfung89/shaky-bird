@@ -64,7 +64,7 @@ void game_loop_start(void) {
                 is_game_over = true;
             }
             osMutexRelease(game_state_mutexHandle);
-            if (is_game_over) { play_sound(FAIL); }
+            if (is_game_over) { play_sound(AUDIO_FAIL); }
         }
     }
 }
@@ -155,7 +155,7 @@ static void handle_flick(void) {
         if (!flapped && detect_flick(sample.z)) { flapped = true; }
     }
     if (flapped) {
-        play_sound(JUMP); // play jump sound
+        play_sound(AUDIO_JUMP); // play jump sound
         osMutexWait(game_state_mutexHandle, 100);
         game_state.player.y -= BIRD_FLAP_DISTANCE;
         osMutexRelease(game_state_mutexHandle);
@@ -176,7 +176,7 @@ static void update_pipes(void) {
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         pipe_t *pipe = &game_state.pipes[i];
         if (!pipe->scored && pipe->x + pipe->width <= game_state.player.x) {
-            play_sound(PASS);
+            play_sound(AUDIO_PASS);
             pipe->scored = true;
             game_state.score++;
             if (game_state.score > game_state.high_score) {
