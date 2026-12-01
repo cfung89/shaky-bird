@@ -18,7 +18,7 @@
 #define PIPE_GAP_HEIGHT_MAX 15
 #define PIPE_GAP_Y_MIN 12
 #define PIPE_GAP_Y_MAX 20
-#define PIPE_SPAWN_INTERVAL_TICKS 25
+#define PIPE_SPAWN_INTERVAL_TICKS 30
 #define BIRD_START_X 20
 #define BIRD_START_Y 20
 #define BIRD_FALL_SPEED 0.5f
@@ -54,14 +54,17 @@ void game_loop_start(void) {
         if (game_state.mode == GAME_MODE_PLAYING) {
             handle_flick();
 
-            osMutexWait(game_state_mutexHandle, 100);
+            bool is_game_over = false;
+            if (osMutexWait(game_state_mutexHandle, 100) != osOK) { continue; }
             update_bird();
             update_pipes();
             if (has_collision()) {
                 game_state.player.is_alive = false;
                 game_state.mode = GAME_MODE_GAME_OVER;
+                is_game_over = true;
             }
             osMutexRelease(game_state_mutexHandle);
+            if (is_game_over) { play_sound(FAIL); }
         }
     }
 }
@@ -137,10 +140,7 @@ static bool has_collision(void) {
         bool hit_bottom =
             (bird_y + BIRD_HEIGHT) >= (pipe->gap_y + pipe->gap_height);
 
-        if (hit_top || hit_bottom) {
-            play_sound(FAIL);
-            return true;
-        }
+        if (hit_top || hit_bottom) { return true; }
     }
     return false;
 }
@@ -176,9 +176,12 @@ static void update_pipes(void) {
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         pipe_t *pipe = &game_state.pipes[i];
         if (!pipe->scored && pipe->x + pipe->width <= game_state.player.x) {
-            pipe->scored = true;
             play_sound(PASS);
+            pipe->scored = true;
             game_state.score++;
+            if (game_state.score > game_state.high_score) {
+                game_state.high_score = game_state.score;
+            }
         }
     }
 
