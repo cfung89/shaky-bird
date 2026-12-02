@@ -66,7 +66,6 @@ UART_HandleTypeDef huart1;
 osThreadId LogicTaskHandle;
 osThreadId SensorTaskHandle;
 osThreadId DisplayTaskHandle;
-osThreadId AudioTaskHandle;
 osMutexId game_state_mutexHandle;
 /* USER CODE BEGIN PV */
 
@@ -83,7 +82,6 @@ static void MX_TIM2_Init(void);
 void LogicTaskStart(void const * argument);
 void SensorTaskStart(void const * argument);
 void DisplayTaskStart(void const * argument);
-void AudioTaskStart(void const * argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -192,10 +190,6 @@ int main(void)
   /* definition and creation of DisplayTask */
   osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 512);
   DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
-
-  /* definition and creation of AudioTask */
-  osThreadDef(AudioTask, AudioTaskStart, osPriorityNormal, 0, 128);
-  AudioTaskHandle = osThreadCreate(osThread(AudioTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
     /* add threads, ... */
@@ -565,24 +559,6 @@ void DisplayTaskStart(void const * argument)
   /* USER CODE BEGIN DisplayTaskStart */
     display_start(&huart1);
   /* USER CODE END DisplayTaskStart */
-}
-
-/* USER CODE BEGIN Header_AudioTaskStart */
-/**
- * @brief Function implementing the AudioTask thread.
- * @param argument: Not used
- * @retval None
- */
-/* USER CODE END Header_AudioTaskStart */
-void AudioTaskStart(void const * argument)
-{
-  /* USER CODE BEGIN AudioTaskStart */
-    /* Infinite loop */
-    audio_main(&hdac1);
-    // for (;;) {
-    //     osDelay(1);
-    // }
-  /* USER CODE END AudioTaskStart */
 }
 
 /**
