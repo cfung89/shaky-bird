@@ -25,22 +25,35 @@
 #define BIRD_FLAP_DISTANCE 4
 #define ARENA_TOP_MARGIN 2 // Rows below top border
 #define ARENA_BOTTOM_MARGIN 2
-#define FRAMERATE 50
+#define MILLISECONDS_PER_FRAME 16
 
 static void start_new_game(void);
 static void handle_flick(void);
-static void update_pipes(void);
-static void update_bird(void);
-static bool has_collision(void);
+static void update_pipes(float deltaTime);
+static void update_bird(float deltaTime);
+static bool has_collision(float deltaTime);
 static void move_pipes(void);
 static uint8_t get_random(uint8_t min, uint8_t max);
 static void spawn_pipe(pipe_t *pipe);
 
 static game_state_t game_state = {0};
 
+// framerate and physics tick separation
+double deltaTime = 0.0f;
+double lastFrame = 0.0f;
+double t = 0.0f;
+double dt = 0.08f;
+
+double accumulator = 0.0f;
+
 void game_loop_start(void) {
     for (;;) {
-        osDelay(FRAMERATE);
+        osDelay(MILLISECONDS_PER_FRAME);
+
+        float currentFrame = HAL_GetTick() / 1000.0f;
+        deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
+        accumulator += deltaTime;
 
         // non blocking check
         if (ulTaskNotifyTake(pdTRUE, 0) > 0) {
@@ -52,18 +65,26 @@ void game_loop_start(void) {
         }
 
         if (game_state.mode == GAME_MODE_PLAYING) {
-            handle_flick();
 
             bool is_game_over = false;
-            if (osMutexWait(game_state_mutexHandle, 100) != osOK) { continue; }
-            update_bird();
-            update_pipes();
-            if (has_collision()) {
-                game_state.player.is_alive = false;
-                game_state.mode = GAME_MODE_GAME_OVER;
-                is_game_over = true;
+
+            // main physics update
+            while (accumulator >= dt) {
+                handle_flick();
+                if (osMutexWait(game_state_mutexHandle, 100) != osOK) {
+                    continue;
+                }
+                update_bird(deltaTime);
+                update_pipes(deltaTime);
+                if (has_collision(deltaTime)) {
+                    game_state.player.is_alive = false;
+                    game_state.mode = GAME_MODE_GAME_OVER;
+                    is_game_over = true;
+                }
+                accumulator -= dt;
+                osMutexRelease(game_state_mutexHandle);
             }
-            osMutexRelease(game_state_mutexHandle);
+
             if (is_game_over) { play_sound(AUDIO_FAIL); }
         }
     }
@@ -113,15 +134,11 @@ static void start_new_game(void) {
     osMutexRelease(game_state_mutexHandle);
 }
 
-static void move_pipes(void) {
-    for (uint8_t i = 0; i < game_state.num_pipes; i++) {
-        game_state.pipes[i].x--;
-    }
+static void update_bird(float deltaTime) {
+    game_state.player.y += game_state.player.vy;
 }
 
-static void update_bird(void) { game_state.player.y += game_state.player.vy; }
-
-static bool has_collision(void) {
+static bool has_collision(float deltaTime) {
     int16_t bird_x = game_state.player.x;
     int16_t bird_y = (int16_t)game_state.player.y;
 
@@ -162,7 +179,13 @@ static void handle_flick(void) {
     }
 }
 
-static void update_pipes(void) {
+static void move_pipes(void) {
+    for (uint8_t i = 0; i < game_state.num_pipes; i++) {
+        game_state.pipes[i].x--;
+    }
+}
+
+static void update_pipes(float deltaTime) {
     move_pipes();
 
     if (game_state.num_pipes > 0 &&
