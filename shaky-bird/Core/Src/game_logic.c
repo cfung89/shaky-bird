@@ -56,10 +56,21 @@ void game_loop_start(void) {
 
         // non blocking check
         if (ulTaskNotifyTake(pdTRUE, 0) > 0) {
-            if (game_state.mode == GAME_MODE_MENU ||
-                game_state.mode == GAME_MODE_GAME_OVER) {
+            switch (game_state.mode) {
+            case GAME_MODE_MENU:
+            case GAME_MODE_GAME_OVER:
                 start_new_game();
                 game_state.mode = GAME_MODE_PLAYING;
+                break;
+            case GAME_MODE_PLAYING:
+                game_state.mode = GAME_MODE_PAUSED;
+                break;
+            case GAME_MODE_PAUSED:
+                game_state.mode = GAME_MODE_PLAYING;
+                break;
+            default:
+                error_callback(SB_ERROR);
+                game_state.mode = GAME_MODE_MENU;
             }
         }
 
@@ -139,7 +150,7 @@ static void update_bird(void) {
 }
 
 static bool has_collision(void) {
-    int16_t bird_x = game_state.player.x;
+    int16_t bird_x = game_state.player.x + 1; // tail does not count in hitbox
     int16_t bird_y = (int16_t)game_state.player.y;
 
     if (bird_y <= 0 || (bird_y + BIRD_HEIGHT) >= DISPLAY_ROWS - 1) {
@@ -149,7 +160,7 @@ static bool has_collision(void) {
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         const pipe_t *pipe = &game_state.pipes[i];
 
-        bool horizontal_overlap = ((bird_x + BIRD_WIDTH > pipe->x) &&
+        bool horizontal_overlap = ((bird_x + BIRD_WIDTH - 1 > pipe->x) &&
                                    (bird_x < pipe->x + pipe->width));
         if (!horizontal_overlap) { continue; }
 
