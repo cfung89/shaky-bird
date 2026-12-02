@@ -13,7 +13,7 @@
 #include "utils.h"
 
 #define PIPE_START_X 110
-#define PIPE_WIDTH 6
+#define PIPE_WIDTH 8
 #define PIPE_GAP_HEIGHT_MIN 10
 #define PIPE_GAP_HEIGHT_MAX 15
 #define PIPE_GAP_Y_MIN 12

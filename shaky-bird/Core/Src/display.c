@@ -27,6 +27,7 @@ static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
                        uint16_t start_row, uint16_t start_col);
 static void draw_string(const char *const str, uint16_t len, uint16_t start_row,
                         uint16_t start_col);
+static void draw_pipes(void);
 static sb_error_t terminal_get_size(uint16_t *rows_out, uint16_t *cols_out);
 
 // clang-format off
@@ -198,39 +199,9 @@ static sb_error_t draw_menu(void) {
 static sb_error_t draw_gameplay(void) {
     memset(display.current_frame, ' ', sizeof(display.current_frame));
     draw_border(0, 0, DISPLAY_ROWS, DISPLAY_COLS);
-    const pipe_t *pipes = game_state.pipes;
-    for (uint8_t p = 0; p < game_state.num_pipes; p++) {
-        int16_t px = pipes[p].x;
-        int16_t gap_y = pipes[p].gap_y;
-        int16_t gap_h = pipes[p].gap_height;
-
-        // Draw pipes vertically
-        for (int16_t w = 0; w < pipes[p].width; w++) {
-            int16_t col = px + w;
-            if (col <= 0 || col >= DISPLAY_COLS - 1) { continue; }
-
-            // Top pipe segment
-            for (int16_t row = 1; row < gap_y; row++) {
-                if (row < DISPLAY_ROWS - 1) {
-                    display.current_frame[row][col] = '#';
-                }
-            }
-
-            // Bottom pipe segment
-            for (int16_t row = gap_y + gap_h; row < DISPLAY_ROWS - 1; row++) {
-                if (row >= 1) { display.current_frame[row][col] = '#'; }
-            }
-        }
-    }
-
-    // Coordinates of bird
-    int16_t bird_row = (int16_t)game_state.player.y;
-    int16_t bird_col = game_state.player.x;
-    if (bird_row > 0 && bird_row < DISPLAY_ROWS - 1 && bird_col > 0 &&
-        bird_col < DISPLAY_COLS - 1) {
-        draw_asset(ASSET_BIRD, ASSET_BIRD_ROWS, ASSET_BIRD_COLS, bird_row,
-                   bird_col);
-    }
+    draw_pipes();
+    draw_asset(ASSET_BIRD, ASSET_BIRD_ROWS, ASSET_BIRD_COLS,
+               (int16_t)game_state.player.y, game_state.player.x);
 
     char score_str[SCORE_STR_LEN];
     int score_len = write_score_str(game_state.score, score_str, SCORE_STR_LEN);
@@ -309,6 +280,10 @@ static sb_error_t draw_border(uint16_t row_start, uint16_t col_start,
 
 static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
                        uint16_t start_row, uint16_t start_col) {
+    if (start_row < 0 || start_row > DISPLAY_ROWS - 1 || start_col < 0 ||
+        start_col > DISPLAY_COLS - 1) {
+        return;
+    }
     for (uint16_t r = 0; r < rows; r++) {
         uint16_t y = start_row + r;
         if (y >= DISPLAY_ROWS - 1) break;
@@ -324,9 +299,45 @@ static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
 
 static void draw_string(const char *const str, uint16_t len, uint16_t start_row,
                         uint16_t start_col) {
+    if (start_row < 0 || start_row > DISPLAY_ROWS - 1 || start_col < 0 ||
+        start_col > DISPLAY_COLS - 1) {
+        return;
+    }
     for (uint16_t c = 0; c < len; c++) {
         uint16_t x = start_col + c;
         if (x >= DISPLAY_COLS - 1) break;
         display.current_frame[start_row][x] = str[c];
+    }
+}
+
+static void draw_pipes(void) {
+    const pipe_t *pipes = game_state.pipes;
+    for (uint8_t p = 0; p < game_state.num_pipes; p++) {
+        int16_t px = pipes[p].x;
+        int16_t gap_y = pipes[p].gap_y;
+        int16_t gap_h = pipes[p].gap_height;
+        uint8_t width = pipes[p].width;
+
+        for (int16_t row = 1; row < DISPLAY_ROWS - 1; row++) {
+            if (row >= gap_y && row <= gap_y + gap_h) { continue; }
+            if (width < 4) {
+                for (int16_t col = px; col < px + width; col++) {
+                    display.current_frame[row][col] = '#';
+                }
+                continue;
+            }
+            if (row == gap_y - 1 || row == gap_y + gap_h + 1) {
+                display.current_frame[row][px] = '[';
+                display.current_frame[row][px + 1] = '#';
+                display.current_frame[row][px + width - 2] = '#';
+                display.current_frame[row][px + width - 1] = ']';
+            } else {
+                display.current_frame[row][px + 1] = '|';
+                display.current_frame[row][px + width - 2] = '|';
+            }
+            for (int16_t col = px + 2; col < px + width - 2; col++) {
+                display.current_frame[row][col] = '#';
+            }
+        }
     }
 }
