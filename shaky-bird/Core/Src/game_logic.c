@@ -133,7 +133,7 @@ static void move_pipes(void) {
 static void update_bird(void) { game_state.player.y += game_state.player.vy; }
 
 static bool has_collision(void) {
-    int16_t bird_x = game_state.player.x;
+    int16_t bird_x = game_state.player.x + 1; // tail does not count in hitbox
     int16_t bird_y = (int16_t)game_state.player.y;
 
     if (bird_y <= 0 || (bird_y + BIRD_HEIGHT) >= DISPLAY_ROWS - 1) {
@@ -143,7 +143,7 @@ static bool has_collision(void) {
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         const pipe_t *pipe = &game_state.pipes[i];
 
-        bool horizontal_overlap = ((bird_x + BIRD_WIDTH > pipe->x) &&
+        bool horizontal_overlap = ((bird_x + BIRD_WIDTH - 1 > pipe->x) &&
                                    (bird_x < pipe->x + pipe->width));
         if (!horizontal_overlap) { continue; }
 

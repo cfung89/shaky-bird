@@ -31,10 +31,6 @@ typedef struct {
     float y;
     float vy; // y velocity
 
-    // hitbox dimensions
-    uint8_t width;
-    uint8_t height;
-
     bool is_alive;
 } player_t;
 
