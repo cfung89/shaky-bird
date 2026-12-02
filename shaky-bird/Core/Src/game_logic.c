@@ -25,7 +25,7 @@
 #define BIRD_FLAP_DISTANCE 4
 #define ARENA_TOP_MARGIN 2 // Rows below top border
 #define ARENA_BOTTOM_MARGIN 2
-#define FRAMERATE 100
+#define FRAMERATE 50
 
 static void start_new_game(void);
 static void handle_flick(void);
