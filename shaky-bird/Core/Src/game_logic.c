@@ -81,11 +81,11 @@ void game_loop_start(void) {
             // main physics update
             while (accumulator >= dt) {
                 handle_flick();
+                update_bird();
+                update_pipes();
                 if (osMutexWait(game_state_mutexHandle, 100) != osOK) {
                     continue;
                 }
-                update_bird();
-                update_pipes();
                 if (has_collision()) {
                     game_state.player.is_alive = false;
                     game_state.mode = GAME_MODE_GAME_OVER;
@@ -135,7 +135,6 @@ static void start_new_game(void) {
 
     game_state.player.x = BIRD_START_X;
     game_state.player.y = BIRD_START_Y;
-    // TODO: might need to make vy not constant to imitate better gravity logic
     game_state.player.vy = BIRD_FALL_SPEED;
     game_state.player.is_alive = true;
 
