@@ -196,7 +196,7 @@ static void move_pipes(void) {
     }
 }
 
-static void update_pipes(float deltaTime) {
+static void update_pipes() {
     move_pipes();
 
     if (game_state.num_pipes > 0 &&
