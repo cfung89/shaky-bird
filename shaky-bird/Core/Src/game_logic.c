@@ -29,9 +29,9 @@
 
 static void start_new_game(void);
 static void handle_flick(void);
-static void update_pipes(float deltaTime);
-static void update_bird(float deltaTime);
-static bool has_collision(float deltaTime);
+static void update_pipes(void);
+static void update_bird(void);
+static bool has_collision(void);
 static void move_pipes(void);
 static uint8_t get_random(uint8_t min, uint8_t max);
 static void spawn_pipe(pipe_t *pipe);
@@ -41,7 +41,6 @@ static game_state_t game_state = {0};
 // framerate and physics tick separation
 double deltaTime = 0.0f;
 double lastFrame = 0.0f;
-double t = 0.0f;
 double dt = 0.08f;
 
 double accumulator = 0.0f;
@@ -74,9 +73,9 @@ void game_loop_start(void) {
                 if (osMutexWait(game_state_mutexHandle, 100) != osOK) {
                     continue;
                 }
-                update_bird(deltaTime);
-                update_pipes(deltaTime);
-                if (has_collision(deltaTime)) {
+                update_bird();
+                update_pipes();
+                if (has_collision()) {
                     game_state.player.is_alive = false;
                     game_state.mode = GAME_MODE_GAME_OVER;
                     is_game_over = true;
@@ -134,12 +133,12 @@ static void start_new_game(void) {
     osMutexRelease(game_state_mutexHandle);
 }
 
-static void update_bird(float deltaTime) {
+static void update_bird(void) {
     game_state.player.vy = game_state.player.vy + 1.0 * deltaTime;
     game_state.player.y += game_state.player.vy;
 }
 
-static bool has_collision(float deltaTime) {
+static bool has_collision(void) {
     int16_t bird_x = game_state.player.x;
     int16_t bird_y = (int16_t)game_state.player.y;
 
