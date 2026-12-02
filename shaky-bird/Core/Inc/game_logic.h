@@ -13,6 +13,7 @@ extern "C" {
 typedef enum {
     GAME_MODE_MENU = 0,
     GAME_MODE_PLAYING,
+    GAME_MODE_PAUSED,
     GAME_MODE_GAME_OVER
 } game_mode_t;
 

@@ -10,21 +10,24 @@
 #include "stm32l4xx_hal_def.h"
 #include "utils.h"
 
+#define SCORE_STR_LEN 16
+#define write_score_str(score, score_str, score_str_len)                       \
+    snprintf(score_str, score_str_len, "[ %04u ]",                             \
+             (unsigned int)(score % 10000))
+
 static sb_error_t render();
 static sb_error_t render_cmd(const char *cmd);
 static sb_error_t draw_menu(void);
 static sb_error_t draw_gameplay(void);
 static sb_error_t draw_gameover(void);
-static void draw_border(void);
+static sb_error_t draw_paused(void);
+static sb_error_t draw_border(uint16_t row_start, uint16_t col_start,
+                              uint16_t rows, uint16_t cols);
 static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
-                        uint16_t start_row, uint16_t start_col);
-static void draw_string(const char *const str, uint16_t len,
-                         uint16_t start_row, uint16_t start_col);
-// static sb_error_t _terminal_get_size(uint16_t *rows_out, uint16_t *cols_out);
-
-/* Global variable declarations */
-static display_t display = {0};
-static game_state_t game_state = {0};
+                       uint16_t start_row, uint16_t start_col);
+static void draw_string(const char *const str, uint16_t len, uint16_t start_row,
+                        uint16_t start_col);
+static sb_error_t terminal_get_size(uint16_t *rows_out, uint16_t *cols_out);
 
 // clang-format off
 const char *const ASSET_GAME_OVER[ASSET_GAME_OVER_ROWS] = {
@@ -43,11 +46,23 @@ const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS] = {
     " ######  ##   ## ##   ## ##   ##    ##         ######  ########  ##   ## ###### "
 };
 
+const char *const ASSET_PAUSED[ASSET_PAUSED_ROWS] = {
+    "######   #####  ##   ##  ######  ####### ###### ",
+    "##   ## ##   ## ##   ## ###      ##      ##   ##",
+    "######  ####### ##   ##  ######  #####   ##   ##",
+    "##      ##   ## ##   ##      ### ##      ##   ##",
+    "##      ##   ##  #####   ######  ####### ###### "
+};
+
 const char *const ASSET_BIRD[ASSET_BIRD_ROWS] = {
     " (o>",
     "_())",
 };
 // clang-format on
+
+/* Global variable declarations */
+static display_t display = {0};
+static game_state_t game_state = {0};
 
 void display_start(UART_HandleTypeDef *huart) {
     display.bus = huart;
@@ -82,6 +97,9 @@ void display_start(UART_HandleTypeDef *huart) {
         case GAME_MODE_PLAYING:
             err = draw_gameplay();
             break;
+        case GAME_MODE_PAUSED:
+            err = draw_paused();
+            break;
         case GAME_MODE_GAME_OVER:
             err = draw_gameover();
             break;
@@ -114,8 +132,8 @@ static sb_error_t render() {
                              (unsigned int)(r + 1), (unsigned int)(c + 1));
             if (n > 0) { len += (uint16_t)n; }
 
-            // While the next characters are different, change all of them at
-            // once.
+            // While the next characters are different, change all of them
+            // at once.
             while (c < DISPLAY_COLS && display.current_frame[r][c] !=
                                            display.previous_frame[r][c]) {
                 buf[len++] = display.current_frame[r][c];
@@ -160,27 +178,26 @@ static sb_error_t render_cmd(const char *cmd) {
 static sb_error_t draw_menu(void) {
     sb_error_t err = SB_OK;
 
-    char score_str[16];
-    int len = snprintf(score_str, sizeof(score_str), "[ %03u ]",
-                       (unsigned int)(game_state.high_score % 1000));
+    char score_str[SCORE_STR_LEN];
+    int len = write_score_str(game_state.high_score, score_str, SCORE_STR_LEN);
     if (len <= 0) { err = SB_DISPLAY_ERROR; }
 
     memset(display.current_frame, ' ', sizeof(display.current_frame));
-    draw_border();
+    draw_border(0, 0, DISPLAY_ROWS, DISPLAY_COLS);
     draw_asset(ASSET_SHAKY_BIRD, ASSET_SHAKY_BIRD_ROWS, ASSET_SHAKY_BIRD_COLS,
-                14, 21);
-    draw_string(DISPLAY_HIGH_SCORE_STR, DISPLAY_HIGH_SCORE_LEN, 25, 56);
-    draw_string(score_str, len, 26, 58);
-    draw_string(DISPLAY_PLAY_STR, DISPLAY_PLAY_LEN, 31, 46);
-    draw_string(DISPLAY_CONTROLS_STR, DISPLAY_CONTROLS_LEN, 34, 54);
-    draw_string(DISPLAY_SHAKE_BOARD_STR, DISPLAY_SHAKE_BOARD_LEN, 35, 49);
-    draw_string(DISPLAY_NEUTRAL_BOARD_STR, DISPLAY_NEUTRAL_BOARD_LEN, 36, 49);
+               13, 20);
+    draw_string(DISPLAY_HIGH_SCORE_STR, DISPLAY_HIGH_SCORE_LEN, 24, 55);
+    draw_string(score_str, len, 25, 56);
+    draw_string(DISPLAY_PLAY_STR, DISPLAY_PLAY_LEN, 30, 45);
+    draw_string(DISPLAY_CONTROLS_STR, DISPLAY_CONTROLS_LEN, 33, 53);
+    draw_string(DISPLAY_SHAKE_BOARD_STR, DISPLAY_SHAKE_BOARD_LEN, 34, 48);
+    draw_string(DISPLAY_NEUTRAL_BOARD_STR, DISPLAY_NEUTRAL_BOARD_LEN, 35, 48);
     return err;
 }
 
 static sb_error_t draw_gameplay(void) {
     memset(display.current_frame, ' ', sizeof(display.current_frame));
-    draw_border();
+    draw_border(0, 0, DISPLAY_ROWS, DISPLAY_COLS);
     const pipe_t *pipes = game_state.pipes;
     for (uint8_t p = 0; p < game_state.num_pipes; p++) {
         int16_t px = pipes[p].x;
@@ -212,61 +229,86 @@ static sb_error_t draw_gameplay(void) {
     if (bird_row > 0 && bird_row < DISPLAY_ROWS - 1 && bird_col > 0 &&
         bird_col < DISPLAY_COLS - 1) {
         draw_asset(ASSET_BIRD, ASSET_BIRD_ROWS, ASSET_BIRD_COLS, bird_row,
-                    bird_col);
+                   bird_col);
     }
 
-    char score[13];
-    int score_len = snprintf(score, sizeof(score), "SCORE: %u",
-                             (unsigned int)game_state.score);
+    char score_str[SCORE_STR_LEN];
+    int score_len = write_score_str(game_state.score, score_str, SCORE_STR_LEN);
     if (score_len <= 0) { return SB_DISPLAY_ERROR; }
-    draw_string(score, score_len, 1, 2);
+    draw_string(score_str, score_len, 1, 2);
     return SB_OK;
+}
+
+static sb_error_t draw_paused(void) {
+    sb_error_t err = SB_OK;
+
+    char current_score_str[SCORE_STR_LEN];
+    int current_score_len =
+        write_score_str(game_state.score, current_score_str, SCORE_STR_LEN);
+    if (current_score_len <= 0) { err = SB_DISPLAY_ERROR; }
+
+    char high_score_str[SCORE_STR_LEN];
+    int high_score_len =
+        write_score_str(game_state.high_score, high_score_str, SCORE_STR_LEN);
+    if (high_score_len <= 0) { err = SB_DISPLAY_ERROR; }
+
+    memset(&display.current_frame[9][30], ' ', 60);
+    draw_border(8, 29, 24, 62);
+    draw_asset(ASSET_PAUSED, ASSET_PAUSED_ROWS, ASSET_PAUSED_COLS, 11, 36);
+    draw_string(DISPLAY_CURRENT_SCORE_STR, DISPLAY_CURRENT_SCORE_LEN, 19, 53);
+    draw_string(current_score_str, current_score_len, 22, 56);
+    draw_string(DISPLAY_HIGH_SCORE_STR, DISPLAY_HIGH_SCORE_LEN, 22, 55);
+    draw_string(high_score_str, high_score_len, 23, 56);
+    draw_string(DISPLAY_PLAY_AGAIN_STR, DISPLAY_PLAY_AGAIN_LEN, 28, 43);
+
+    return err;
 }
 
 static sb_error_t draw_gameover(void) {
     sb_error_t err = SB_OK;
 
-    char final_score_str[16];
+    char final_score_str[SCORE_STR_LEN];
     int final_score_len =
-        snprintf(final_score_str, sizeof(final_score_str), "[ %03u ]",
-                 (unsigned int)(game_state.score % 1000));
+        write_score_str(game_state.score, final_score_str, SCORE_STR_LEN);
     if (final_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
-    char high_score_str[16];
+    char high_score_str[SCORE_STR_LEN];
     int high_score_len =
-        snprintf(high_score_str, sizeof(high_score_str), "[ %03u ]",
-                 (unsigned int)(game_state.high_score % 1000));
+        write_score_str(game_state.high_score, high_score_str, SCORE_STR_LEN);
     if (high_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
     memset(display.current_frame, ' ', sizeof(display.current_frame));
-    draw_border();
-    draw_asset(ASSET_GAME_OVER, ASSET_GAME_OVER_ROWS, ASSET_GAME_OVER_COLS, 14,
-                24);
-    draw_string(DISPLAY_FINAL_SCORE_STR, DISPLAY_FINAL_SCORE_LEN, 22, 55);
-    draw_string(final_score_str, final_score_len, 23, 58);
-    draw_string(DISPLAY_HIGH_SCORE_STR, DISPLAY_HIGH_SCORE_LEN, 25, 56);
-    draw_string(high_score_str, high_score_len, 26, 58);
-    draw_string(DISPLAY_PLAY_AGAIN_STR, DISPLAY_PLAY_AGAIN_LEN, 31, 46);
+    draw_border(0, 0, DISPLAY_ROWS, DISPLAY_COLS);
+    draw_asset(ASSET_GAME_OVER, ASSET_GAME_OVER_ROWS, ASSET_GAME_OVER_COLS, 13,
+               23);
+    draw_string(DISPLAY_FINAL_SCORE_STR, DISPLAY_FINAL_SCORE_LEN, 21, 54);
+    draw_string(final_score_str, final_score_len, 22, 56);
+    draw_string(DISPLAY_HIGH_SCORE_STR, DISPLAY_HIGH_SCORE_LEN, 24, 55);
+    draw_string(high_score_str, high_score_len, 25, 56);
+    draw_string(DISPLAY_PLAY_AGAIN_STR, DISPLAY_PLAY_AGAIN_LEN, 30, 42);
     return err;
 }
 
-static void draw_border(void) {
-    for (uint16_t c = 1; c < DISPLAY_COLS - 1; ++c) {
-        display.current_frame[0][c] = '-';
-        display.current_frame[DISPLAY_ROWS - 1][c] = '-';
+static sb_error_t draw_border(uint16_t row_start, uint16_t col_start,
+                              uint16_t rows, uint16_t cols) {
+    if (row_start < 0 || col_start < 0) { return SB_DISPLAY_ERROR; }
+    for (uint16_t c = 1; c < cols - 1; ++c) {
+        display.current_frame[row_start][c] = '-';
+        display.current_frame[rows - 1][c] = '-';
     }
-    for (uint16_t r = 1; r < DISPLAY_ROWS - 1; ++r) {
-        display.current_frame[r][0] = '|';
-        display.current_frame[r][DISPLAY_COLS - 1] = '|';
+    for (uint16_t r = 1; r < rows - 1; ++r) {
+        display.current_frame[r][col_start] = '|';
+        display.current_frame[r][cols - 1] = '|';
     }
-    display.current_frame[0][0] = '+';
-    display.current_frame[0][DISPLAY_COLS - 1] = '+';
-    display.current_frame[DISPLAY_ROWS - 1][0] = '+';
-    display.current_frame[DISPLAY_ROWS - 1][DISPLAY_COLS - 1] = '+';
+    display.current_frame[row_start][col_start] = '+';
+    display.current_frame[row_start][cols - 1] = '+';
+    display.current_frame[rows - 1][col_start] = '+';
+    display.current_frame[rows - 1][cols - 1] = '+';
+    return SB_OK;
 }
 
 static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
-                        uint16_t start_row, uint16_t start_col) {
+                       uint16_t start_row, uint16_t start_col) {
     for (uint16_t r = 0; r < rows; r++) {
         uint16_t y = start_row + r;
         if (y >= DISPLAY_ROWS - 1) break;
@@ -280,8 +322,8 @@ static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
     }
 }
 
-static void draw_string(const char *const str, uint16_t len,
-                         uint16_t start_row, uint16_t start_col) {
+static void draw_string(const char *const str, uint16_t len, uint16_t start_row,
+                        uint16_t start_col) {
     for (uint16_t c = 0; c < len; c++) {
         uint16_t x = start_col + c;
         if (x >= DISPLAY_COLS - 1) break;

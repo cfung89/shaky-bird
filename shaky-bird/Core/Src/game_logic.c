@@ -44,10 +44,21 @@ void game_loop_start(void) {
 
         // non blocking check
         if (ulTaskNotifyTake(pdTRUE, 0) > 0) {
-            if (game_state.mode == GAME_MODE_MENU ||
-                game_state.mode == GAME_MODE_GAME_OVER) {
+            switch (game_state.mode) {
+            case GAME_MODE_MENU:
+            case GAME_MODE_GAME_OVER:
                 start_new_game();
                 game_state.mode = GAME_MODE_PLAYING;
+                break;
+            case GAME_MODE_PLAYING:
+                game_state.mode = GAME_MODE_PAUSED;
+                break;
+            case GAME_MODE_PAUSED:
+                game_state.mode = GAME_MODE_PLAYING;
+                break;
+            default:
+                error_callback(SB_ERROR);
+                game_state.mode = GAME_MODE_MENU;
             }
         }
 
