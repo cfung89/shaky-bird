@@ -22,7 +22,7 @@
 #define BIRD_START_X 20
 #define BIRD_START_Y 20
 #define BIRD_FALL_SPEED 0.5f
-#define BIRD_FLAP_DISTANCE 4
+#define BIRD_FLAP_DISTANCE 5
 #define ARENA_TOP_MARGIN 2 // Rows below top border
 #define ARENA_BOTTOM_MARGIN 2
 #define MILLISECONDS_PER_FRAME 16
@@ -135,6 +135,7 @@ static void start_new_game(void) {
 }
 
 static void update_bird(float deltaTime) {
+    game_state.player.vy = game_state.player.vy + 1.0 * deltaTime;
     game_state.player.y += game_state.player.vy;
 }
 
@@ -175,6 +176,7 @@ static void handle_flick(void) {
         play_sound(AUDIO_JUMP); // play jump sound
         osMutexWait(game_state_mutexHandle, 100);
         game_state.player.y -= BIRD_FLAP_DISTANCE;
+        game_state.player.vy = BIRD_FALL_SPEED;
         osMutexRelease(game_state_mutexHandle);
     }
 }
