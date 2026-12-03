@@ -229,9 +229,10 @@ static sb_error_t draw_gameplay(void) {
 
     char score_str[SCORE_STR_LEN];
     int score_len = write_score_str(game_state.score, score_str, SCORE_STR_LEN,
-                                    "SCORE: ", "");
+                                    " SCORE: ", " ");
     if (score_len <= 0) { return SB_DISPLAY_ERROR; }
-    draw_string(score_str, score_len, 1, 2);
+    draw_border(0, 0, 3, 15);
+    draw_string(score_str, score_len, 1, 1);
     return SB_OK;
 }
 
