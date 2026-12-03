@@ -33,27 +33,27 @@ static sb_error_t terminal_get_size(void);
 
 // clang-format off
 const char *const ASSET_GAME_OVER[ASSET_GAME_OVER_ROWS] = {
-    " ######   #####  ###    ### #######       ######  ##    ## ####### ###### ",
-    "##       ##   ## ####  #### ##           ##    ## ##    ## ##      ##   ##",
-    "##   ### ####### ## #### ## #####        ##    ## ##    ## #####   ###### ",
-    "##     # ##   ## ##  ##  ## ##           ##    ##  ##  ##  ##      ##   ##",
-    " ####### ##   ## ##      ## #######       ######    ####   ####### ##   ##"
+    " @@@@@@   @@@@@  @@@    @@@ @@@@@@@       @@@@@@  @@    @@ @@@@@@@ @@@@@@ ",
+    "@@       @@   @@ @@@@  @@@@ @@           @@    @@ @@    @@ @@      @@   @@",
+    "@@   @@@ @@@@@@@ @@ @@@@ @@ @@@@@        @@    @@ @@    @@ @@@@@   @@@@@@ ",
+    "@@     @ @@   @@ @@  @@  @@ @@           @@    @@  @@  @@  @@      @@   @@",
+    " @@@@@@@ @@   @@ @@      @@ @@@@@@@       @@@@@@    @@@@   @@@@@@@ @@   @@"
 };
 
 const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS] = {
-    " ######  ##   ##  #####  ##   ## ###  ###      ######  ########  ######  ###### ",
-    "###      ##   ## ##   ## ##  ##   ##  ##       ##   ##    ##     ##   ## ##   ##",
-    " ######  ####### ####### #####     ####        ######     ##     ######  ##   ##",
-    "     ### ##   ## ##   ## ##  ##     ##         ##   ##    ##     ##   ## ##   ##",
-    " ######  ##   ## ##   ## ##   ##    ##         ######  ########  ##   ## ###### "
+    " @@@@@@  @@   @@  @@@@@  @@   @@ @@@  @@@      @@@@@@  @@@@@@@@  @@@@@@  @@@@@@ ",
+    "@@@      @@   @@ @@   @@ @@  @@   @@  @@       @@   @@    @@     @@   @@ @@   @@",
+    " @@@@@@  @@@@@@@ @@@@@@@ @@@@@     @@@@        @@@@@@     @@     @@@@@@  @@   @@",
+    "     @@@ @@   @@ @@   @@ @@  @@     @@         @@   @@    @@     @@   @@ @@   @@",
+    " @@@@@@  @@   @@ @@   @@ @@   @@    @@         @@@@@@  @@@@@@@@  @@   @@ @@@@@@ "
 };
 
 const char *const ASSET_PAUSED[ASSET_PAUSED_ROWS] = {
-    "######   #####  ##   ##  ######  ####### ###### ",
-    "##   ## ##   ## ##   ## ###      ##      ##   ##",
-    "######  ####### ##   ##  ######  #####   ##   ##",
-    "##      ##   ## ##   ##      ### ##      ##   ##",
-    "##      ##   ##  #####   ######  ####### ###### "
+    "@@@@@@   @@@@@  @@   @@  @@@@@@  @@@@@@@ @@@@@@ ",
+    "@@   @@ @@   @@ @@   @@ @@@      @@      @@   @@",
+    "@@@@@@  @@@@@@@ @@   @@  @@@@@@  @@@@@   @@   @@",
+    "@@      @@   @@ @@   @@      @@@ @@      @@   @@",
+    "@@      @@   @@  @@@@@   @@@@@@  @@@@@@@ @@@@@@ "
 };
 
 const char *const ASSET_BIRD[ASSET_BIRD_ROWS] = {
@@ -351,7 +351,7 @@ static void draw_pipes(void) {
             if (width < 4) {
                 for (int16_t col = px; col < px + width; col++) {
                     if (col >= 0 && col < DISPLAY_COLS) {
-                        display.current_frame[row][col] = '#';
+                        display.current_frame[row][col] = '@';
                     }
                 }
                 continue;
@@ -363,11 +363,11 @@ static void draw_pipes(void) {
                 display.current_frame[row][px] = (is_pipe_lip) ? '[' : ' ';
             }
             if (px + 1 >= 0 && px + 1 < DISPLAY_COLS) {
-                display.current_frame[row][px + 1] = (is_pipe_lip) ? '#' : '|';
+                display.current_frame[row][px + 1] = (is_pipe_lip) ? '@' : '|';
             }
             if (px + width - 2 >= 0 && px + width - 2 < DISPLAY_COLS) {
                 display.current_frame[row][px + width - 2] =
-                    (is_pipe_lip) ? '#' : '|';
+                    (is_pipe_lip) ? '@' : '|';
             }
             if (px + width - 1 >= 0 && px + width - 1 < DISPLAY_COLS) {
                 display.current_frame[row][px + width - 1] =
@@ -376,7 +376,7 @@ static void draw_pipes(void) {
 
             for (int16_t col = px + 2; col < px + width - 2; col++) {
                 if (col >= 0 && col < DISPLAY_COLS) {
-                    display.current_frame[row][col] = '#';
+                    display.current_frame[row][col] = '@';
                 }
             }
         }
