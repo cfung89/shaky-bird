@@ -13,19 +13,25 @@
 #include "utils.h"
 
 #define PIPE_START_X 110
-#define PIPE_WIDTH 6
+#define PIPE_WIDTH 8
 #define PIPE_GAP_HEIGHT_MIN 10
 #define PIPE_GAP_HEIGHT_MAX 15
 #define PIPE_GAP_Y_MIN 12
 #define PIPE_GAP_Y_MAX 20
 #define PIPE_SPAWN_INTERVAL_TICKS 30
+
 #define BIRD_START_X 20
 #define BIRD_START_Y 20
-#define BIRD_FALL_SPEED 0.5f
-#define BIRD_FLAP_DISTANCE 4
+#define BIRD_FALL_SPEED 0.8f
+#define BIRD_FLAP_VELOCITY -20.0f
+#define BIRD_GRAVITY_UP 50.0f
+#define BIRD_GRAVITY_DOWN 38.0f
+#define BIRD_MAX_FALL_SPEED 20.0f
+
 #define ARENA_TOP_MARGIN 2 // Rows below top border
 #define ARENA_BOTTOM_MARGIN 2
-#define FRAMERATE 100
+
+#define MILLISECONDS_PER_FRAME 16
 
 static void start_new_game(void);
 static void handle_flick(void);
@@ -38,33 +44,60 @@ static void spawn_pipe(pipe_t *pipe);
 
 static game_state_t game_state = {0};
 
+// framerate and physics tick separation
+float delta_time = 0.0f;
+float last_frame = 0.0f;
+float accumulator = 0.0f;
+const float dt = 0.08f;
+
 void game_loop_start(void) {
     for (;;) {
-        osDelay(FRAMERATE);
+        osDelay(MILLISECONDS_PER_FRAME);
 
         // non blocking check
         if (ulTaskNotifyTake(pdTRUE, 0) > 0) {
-            if (game_state.mode == GAME_MODE_MENU ||
-                game_state.mode == GAME_MODE_GAME_OVER) {
+            if (osMutexWait(game_state_mutexHandle, 100) != osOK) { continue; }
+            switch (game_state.mode) {
+            case GAME_MODE_MENU:
+            case GAME_MODE_GAME_OVER:
                 start_new_game();
                 game_state.mode = GAME_MODE_PLAYING;
+                break;
+            case GAME_MODE_PLAYING:
+                game_state.mode = GAME_MODE_PAUSED;
+                break;
+            case GAME_MODE_PAUSED:
+                game_state.mode = GAME_MODE_PLAYING;
+                break;
+            default:
+                error_callback(SB_ERROR);
+                game_state.mode = GAME_MODE_MENU;
             }
+            osMutexRelease(game_state_mutexHandle);
         }
 
         if (game_state.mode == GAME_MODE_PLAYING) {
-            handle_flick();
+            float current_frame = HAL_GetTick() / 1000.0f;
+            delta_time = current_frame - last_frame;
+            last_frame = current_frame;
+            if (delta_time > 0.25f) { delta_time = 0.25f; }
+            accumulator += delta_time;
 
-            bool is_game_over = false;
-            if (osMutexWait(game_state_mutexHandle, 100) != osOK) { continue; }
-            update_bird();
-            update_pipes();
-            if (has_collision()) {
-                game_state.player.is_alive = false;
-                game_state.mode = GAME_MODE_GAME_OVER;
-                is_game_over = true;
+            // main physics update
+            while (accumulator >= dt) {
+                handle_flick();
+                if (osMutexWait(game_state_mutexHandle, 100) != osOK) {
+                    continue;
+                }
+                update_bird();
+                update_pipes();
+                if (has_collision()) {
+                    game_state.player.is_alive = false;
+                    game_state.mode = GAME_MODE_GAME_OVER;
+                }
+                accumulator -= dt;
+                osMutexRelease(game_state_mutexHandle);
             }
-            osMutexRelease(game_state_mutexHandle);
-            if (is_game_over) { play_sound(AUDIO_FAIL); }
         }
     }
 }
@@ -91,7 +124,7 @@ static void spawn_pipe(pipe_t *pipe) {
     // Max allowable gap_y so opening never clips past the floor
     uint8_t max_gap_y =
         (DISPLAY_ROWS - 1) - pipe->gap_height - ARENA_BOTTOM_MARGIN;
-    uint8_t min_gap_y = ARENA_TOP_MARGIN;
+    uint8_t min_gap_y = ARENA_TOP_MARGIN + 1;
     pipe->gap_y = get_random(min_gap_y, max_gap_y);
 }
 
@@ -104,41 +137,47 @@ static void start_new_game(void) {
 
     game_state.player.x = BIRD_START_X;
     game_state.player.y = BIRD_START_Y;
-    // TODO: might need to make vy not constant to imitate better gravity logic
     game_state.player.vy = BIRD_FALL_SPEED;
     game_state.player.is_alive = true;
 
     spawn_pipe(&game_state.pipes[0]);
     game_state.num_pipes = 1;
     osMutexRelease(game_state_mutexHandle);
+
+    last_frame = HAL_GetTick() / 1000.0f;
+    accumulator = 0.0;
 }
 
-static void move_pipes(void) {
-    for (uint8_t i = 0; i < game_state.num_pipes; i++) {
-        game_state.pipes[i].x--;
+static void update_bird(void) {
+    float active_gravity =
+        (game_state.player.vy < 0.0f) ? BIRD_GRAVITY_UP : BIRD_GRAVITY_DOWN;
+    game_state.player.vy += active_gravity * dt;
+    if (game_state.player.vy > BIRD_MAX_FALL_SPEED) {
+        game_state.player.vy = BIRD_MAX_FALL_SPEED;
     }
+    game_state.player.y += game_state.player.vy * (float)dt;
 }
-
-static void update_bird(void) { game_state.player.y += game_state.player.vy; }
 
 static bool has_collision(void) {
-    int16_t bird_x = game_state.player.x;
-    int16_t bird_y = (int16_t)game_state.player.y;
+    int16_t bird_x_left = game_state.player.x + 1; // tail is not in hitbox
+    int16_t bird_x_right = bird_x_left + (BIRD_WIDTH - 1) - 1;
 
-    if (bird_y <= 0 || (bird_y + BIRD_HEIGHT) >= DISPLAY_ROWS - 1) {
-        return true;
-    }
+    int16_t bird_y_top = (int16_t)game_state.player.y;
+    int16_t bird_y_bottom = bird_y_top + BIRD_HEIGHT - 1;
+
+    if (bird_y_top <= 0 || bird_y_bottom >= DISPLAY_ROWS - 1) { return true; }
 
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         const pipe_t *pipe = &game_state.pipes[i];
+        int16_t pipe_x_left = pipe->x;
+        int16_t pipe_x_right = pipe->x + pipe->width - 1;
 
-        bool horizontal_overlap = ((bird_x + BIRD_WIDTH > pipe->x) &&
-                                   (bird_x < pipe->x + pipe->width));
+        bool horizontal_overlap =
+            (bird_x_right >= pipe_x_left) && (bird_x_left <= pipe_x_right);
         if (!horizontal_overlap) { continue; }
 
-        bool hit_top = bird_y < pipe->gap_y;
-        bool hit_bottom =
-            (bird_y + BIRD_HEIGHT) >= (pipe->gap_y + pipe->gap_height);
+        bool hit_top = (bird_y_top < pipe->gap_y);
+        bool hit_bottom = (bird_y_bottom >= pipe->gap_y + pipe->gap_height);
 
         if (hit_top || hit_bottom) { return true; }
     }
@@ -157,12 +196,18 @@ static void handle_flick(void) {
     if (flapped) {
         play_sound(AUDIO_JUMP); // play jump sound
         osMutexWait(game_state_mutexHandle, 100);
-        game_state.player.y -= BIRD_FLAP_DISTANCE;
+        game_state.player.vy = BIRD_FLAP_VELOCITY;
         osMutexRelease(game_state_mutexHandle);
     }
 }
 
-static void update_pipes(void) {
+static void move_pipes(void) {
+    for (uint8_t i = 0; i < game_state.num_pipes; i++) {
+        game_state.pipes[i].x--;
+    }
+}
+
+static void update_pipes() {
     move_pipes();
 
     if (game_state.num_pipes > 0 &&

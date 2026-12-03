@@ -71,12 +71,6 @@ void play_sound(SOUND sound) {
 
 void stop_all_sounds() { HAL_DAC_Stop_DMA(hdac1_ptr, DAC_CHANNEL_1); }
 
-void audio_main(DAC_HandleTypeDef *hdac1) {
-    for (;;) {
-        osDelay(1);
-    }
-}
-
 // ex for c7, or 2000hz
 // need 2/3 of dynamic range, since our DAC is 8-bit we'll take 2/3 of 255 so
 // 170 as amplitude sampling rate is 44.1khz, target frequency to play on
@@ -97,7 +91,6 @@ static void generate_soundwave(int frequency, uint8_t array[]) {
     // overwrite the entire frequency values array,
     array[SINE_ARRAY_MAX_LENGTH - 1] = sine_array_samples;
 }
-
 
 // Plays a 4 note tune representing the player failing (the bird hit a pipe)
 // when play_failure() is called, DAC should already be stopped

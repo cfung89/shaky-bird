@@ -25,16 +25,21 @@ typedef struct {
     uint8_t previous_frame[DISPLAY_ROWS][DISPLAY_COLS];
     uint8_t current_frame[DISPLAY_ROWS][DISPLAY_COLS];
 
+    uint16_t frame_start_row;
+    uint16_t frame_start_col;
+
     // Terminal dimensions
     uint16_t term_rows;
     uint16_t term_cols;
 } display_t;
 
-#define ASSET_GAME_OVER_ROWS 5
+#define LETTER_HEIGHT 5
+
+#define ASSET_GAME_OVER_ROWS LETTER_HEIGHT
 #define ASSET_GAME_OVER_COLS 74
 extern const char *const ASSET_GAME_OVER[ASSET_GAME_OVER_ROWS];
 
-#define ASSET_SHAKY_BIRD_ROWS 5
+#define ASSET_SHAKY_BIRD_ROWS LETTER_HEIGHT
 #define ASSET_SHAKY_BIRD_COLS 80
 extern const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS];
 
@@ -42,17 +47,27 @@ extern const char *const ASSET_SHAKY_BIRD[ASSET_SHAKY_BIRD_ROWS];
 #define ASSET_BIRD_COLS BIRD_WIDTH
 extern const char *const ASSET_BIRD[ASSET_BIRD_ROWS];
 
+#define ASSET_PAUSED_ROWS LETTER_HEIGHT
+#define ASSET_PAUSED_COLS 48
+extern const char *const ASSET_PAUSED[ASSET_PAUSED_ROWS];
+
 #define DISPLAY_HIGH_SCORE_STR "HIGH  SCORE"
 #define DISPLAY_HIGH_SCORE_LEN 11
 
 #define DISPLAY_FINAL_SCORE_STR "FINAL  SCORE"
 #define DISPLAY_FINAL_SCORE_LEN 12
 
+#define DISPLAY_CURRENT_SCORE_STR "CURRENT  SCORE"
+#define DISPLAY_CURRENT_SCORE_LEN 14
+
 #define DISPLAY_PLAY_STR ">> PRESS THE BUTTON TO PLAY <<"
 #define DISPLAY_PLAY_LEN 30
 
 #define DISPLAY_PLAY_AGAIN_STR ">> PRESS THE BUTTON TO PLAY AGAIN <<"
 #define DISPLAY_PLAY_AGAIN_LEN 36
+
+#define DISPLAY_CONTINUE_STR ">> PRESS THE BUTTON TO CONTINUE <<"
+#define DISPLAY_CONTINUE_LEN 34
 
 #define DISPLAY_CONTROLS_STR "-- CONTROLS --"
 #define DISPLAY_CONTROLS_LEN 14
@@ -65,6 +80,8 @@ extern const char *const ASSET_BIRD[ASSET_BIRD_ROWS];
 
 /* ANSI escape codes */
 #define DISPLAY_CLEAR "\033[2J\033[H\033[?25l"
+#define DISPLAY_GET_TERM_SIZE "\033[999;999H\033[6n"
+#define DISPLAY_GET_TERM_SIZE_LEN 20
 
 /* Display functions */
 void display_start(UART_HandleTypeDef *huart);

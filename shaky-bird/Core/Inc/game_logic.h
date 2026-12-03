@@ -13,6 +13,7 @@ extern "C" {
 typedef enum {
     GAME_MODE_MENU = 0,
     GAME_MODE_PLAYING,
+    GAME_MODE_PAUSED,
     GAME_MODE_GAME_OVER
 } game_mode_t;
 
@@ -29,10 +30,6 @@ typedef struct {
     uint8_t x; // fixed x position
     float y;
     float vy; // y velocity
-
-    // hitbox dimensions
-    uint8_t width;
-    uint8_t height;
 
     bool is_alive;
 } player_t;
