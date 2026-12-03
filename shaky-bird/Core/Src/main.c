@@ -22,13 +22,16 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "game_logic.h"
-#include "audio.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "portmacro.h"
+#include "task.h"
+
+#include "audio.h"
+#include "game_logic.h"
 #include "display.h"
 #include "sensor.h"
 #include "utils.h"
@@ -63,7 +66,6 @@ UART_HandleTypeDef huart1;
 osThreadId LogicTaskHandle;
 osThreadId SensorTaskHandle;
 osThreadId DisplayTaskHandle;
-osThreadId AudioTaskHandle;
 osMutexId game_state_mutexHandle;
 /* USER CODE BEGIN PV */
 
@@ -80,7 +82,6 @@ static void MX_TIM2_Init(void);
 void LogicTaskStart(void const * argument);
 void SensorTaskStart(void const * argument);
 void DisplayTaskStart(void const * argument);
-void AudioTaskStart(void const * argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -88,11 +89,25 @@ void AudioTaskStart(void const * argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-// TODO: write the callbacks
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) { return; }
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
+    if (GPIO_Pin == BUTTON_PIN) {
+        // handle button being triggered multiple times too fast
+        static uint32_t last_tick = 0;
+        uint32_t now = HAL_GetTick();
+        if ((now - last_tick) <= 200) { return; }
+
+        last_tick = now;
+        BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+        // Increments LogicTask priority by 1; if LogicTask has highest
+        // priority, set xHigherPriorityTaskWoken to pdTRUE.
+        vTaskNotifyGiveFromISR(LogicTaskHandle, &xHigherPriorityTaskWoken);
+        // if xHigherPriorityTaskWoken == pdTrue, switch straight to LogicTask.
+        portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    }
+}
 
 void error_callback(sb_error_t err) {
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(GPIOB, LED_PIN, GPIO_PIN_SET);
     return;
 }
 /* USER CODE END 0 */
@@ -175,10 +190,6 @@ int main(void)
   /* definition and creation of DisplayTask */
   osThreadDef(DisplayTask, DisplayTaskStart, osPriorityNormal, 0, 512);
   DisplayTaskHandle = osThreadCreate(osThread(DisplayTask), NULL);
-
-  /* definition and creation of AudioTask */
-  osThreadDef(AudioTask, AudioTaskStart, osPriorityNormal, 0, 128);
-  AudioTaskHandle = osThreadCreate(osThread(AudioTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
     /* add threads, ... */
@@ -402,7 +413,7 @@ static void MX_USART1_UART_Init(void)
 
   /* USER CODE END USART1_Init 1 */
   huart1.Instance = USART1;
-  huart1.Init.BaudRate = 115200;
+  huart1.Init.BaudRate = 230400;
   huart1.Init.WordLength = UART_WORDLENGTH_8B;
   huart1.Init.StopBits = UART_STOPBITS_1;
   huart1.Init.Parity = UART_PARITY_NONE;
@@ -548,24 +559,6 @@ void DisplayTaskStart(void const * argument)
   /* USER CODE BEGIN DisplayTaskStart */
     display_start(&huart1);
   /* USER CODE END DisplayTaskStart */
-}
-
-/* USER CODE BEGIN Header_AudioTaskStart */
-/**
- * @brief Function implementing the AudioTask thread.
- * @param argument: Not used
- * @retval None
- */
-/* USER CODE END Header_AudioTaskStart */
-void AudioTaskStart(void const * argument)
-{
-  /* USER CODE BEGIN AudioTaskStart */
-    /* Infinite loop */
-    audio_main(&hdac1);
-    // for (;;) {
-    //     osDelay(1);
-    // }
-  /* USER CODE END AudioTaskStart */
 }
 
 /**
