@@ -9,6 +9,11 @@
 #define FLICK_THRESHOLD_HIGH 1450
 #define FLICK_THRESHOLD_RESET 1100
 #define FLICK_COOLDOWN_MS 220
+#define is_kstate_finite(kstate)                                              \
+    (isfinite(kstate->q) && isfinite(kstate->r) && isfinite(kstate->x) &&      \
+     isfinite(kstate->p) && isfinite(kstate->k))
+
+static sb_error_t kalman(kalman_state *self, float measurement);
 
 QueueHandle_t sensor_queue = NULL;
 
@@ -21,13 +26,13 @@ void poll_sensor(void) {
     osDelay(20);
     BSP_ACCELERO_AccGetXYZ(raw_xyz);
 
-    _kalman_state stateX = {.q = 0.1f,
+    kalman_state stateX = {.q = 0.1f,
                             .r = 0.1f,
                             .x = raw_xyz[0], // x acceleration
                             .p = 0.1f,
                             .k = 0.0f};
-    _kalman_state stateY = stateX;
-    _kalman_state stateZ = stateX;
+    kalman_state stateY = stateX;
+    kalman_state stateZ = stateX;
     stateY.x = raw_xyz[1]; // y acceleration
     stateZ.x = raw_xyz[2]; // z acceleration
     for (;;) {
@@ -35,9 +40,9 @@ void poll_sensor(void) {
         BSP_ACCELERO_AccGetXYZ(raw_xyz);
         sample.timestamp = xTaskGetTickCount(); // time of sensor reading
 
-        sb_error_t error_X = _kalman(&stateX, raw_xyz[0]);
-        sb_error_t error_Y = _kalman(&stateY, raw_xyz[1]);
-        sb_error_t error_Z = _kalman(&stateZ, raw_xyz[2]);
+        sb_error_t error_X = kalman(&stateX, raw_xyz[0]);
+        sb_error_t error_Y = kalman(&stateY, raw_xyz[1]);
+        sb_error_t error_Z = kalman(&stateZ, raw_xyz[2]);
         if (error_X == SB_OK && error_Y == SB_OK && error_Z == SB_OK) {
             sample.x = (int16_t)lroundf(stateX.x); // round float to long
             sample.y = (int16_t)lroundf(stateY.x);
@@ -71,8 +76,8 @@ sb_error_t sensor_queue_init(void) {
     return (sensor_queue != NULL) ? SB_OK : SB_NO_INIT_ERROR;
 }
 
-sb_error_t _kalman(_kalman_state *self, float measurement) {
-    if (!isfinite(measurement) || !_is_kstate_finite(self)) {
+static sb_error_t kalman(kalman_state *self, float measurement) {
+    if (!isfinite(measurement) || !is_kstate_finite(self)) {
         return SB_OVERFLOW;
     }
     float new_p = self->p + self->q;
