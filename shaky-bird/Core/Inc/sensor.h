@@ -12,21 +12,13 @@ extern "C" {
 
 #include "utils.h"
 
-// Helper for KalmanFilter. Error checking
-#define _is_kstate_finite(kstate)                                              \
-    (isfinite(kstate->q) && isfinite(kstate->r) && isfinite(kstate->x) &&      \
-     isfinite(kstate->p) && isfinite(kstate->k))
-
 typedef struct {
     float q;
     float r;
     float x;
     float p;
     float k;
-} _kalman_state;
-
-// Main function for kalman filter.
-sb_error_t _kalman(_kalman_state *self, float measurement);
+} kalman_state;
 
 typedef struct {
     int16_t x;
@@ -35,11 +27,11 @@ typedef struct {
     uint32_t timestamp;
 } sensor_data_t;
 
-void poll_sensor(void);
-bool detect_flick(int16_t z);
-
 extern QueueHandle_t sensor_queue;
 sb_error_t sensor_queue_init(void);
+
+void poll_sensor(void);
+bool detect_flick(int16_t z);
 
 #ifdef __cplusplus
 }
