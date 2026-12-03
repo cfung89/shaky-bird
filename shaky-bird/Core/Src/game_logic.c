@@ -65,17 +65,14 @@ void game_loop_start(void) {
         if (game_state.mode == GAME_MODE_PLAYING) {
             handle_flick();
 
-            bool is_game_over = false;
             if (osMutexWait(game_state_mutexHandle, 100) != osOK) { continue; }
             update_bird();
             update_pipes();
             if (has_collision()) {
                 game_state.player.is_alive = false;
                 game_state.mode = GAME_MODE_GAME_OVER;
-                is_game_over = true;
             }
             osMutexRelease(game_state_mutexHandle);
-            if (is_game_over) { play_sound(AUDIO_FAIL); }
         }
     }
 }
@@ -102,7 +99,7 @@ static void spawn_pipe(pipe_t *pipe) {
     // Max allowable gap_y so opening never clips past the floor
     uint8_t max_gap_y =
         (DISPLAY_ROWS - 1) - pipe->gap_height - ARENA_BOTTOM_MARGIN;
-    uint8_t min_gap_y = ARENA_TOP_MARGIN;
+    uint8_t min_gap_y = ARENA_TOP_MARGIN + 1;
     pipe->gap_y = get_random(min_gap_y, max_gap_y);
 }
 
@@ -133,23 +130,25 @@ static void move_pipes(void) {
 static void update_bird(void) { game_state.player.y += game_state.player.vy; }
 
 static bool has_collision(void) {
-    int16_t bird_x = game_state.player.x + 1; // tail does not count in hitbox
-    int16_t bird_y = (int16_t)game_state.player.y;
+    int16_t bird_x_left = game_state.player.x + 1; // tail is not in hitbox
+    int16_t bird_x_right = bird_x_left + (BIRD_WIDTH - 1) - 1;
 
-    if (bird_y <= 0 || (bird_y + BIRD_HEIGHT) >= DISPLAY_ROWS - 1) {
-        return true;
-    }
+    int16_t bird_y_top = (int16_t)game_state.player.y;
+    int16_t bird_y_bottom = bird_y_top + BIRD_HEIGHT - 1;
+
+    if (bird_y_top <= 0 || bird_y_bottom >= DISPLAY_ROWS - 1) { return true; }
 
     for (uint8_t i = 0; i < game_state.num_pipes; i++) {
         const pipe_t *pipe = &game_state.pipes[i];
+        int16_t pipe_x_left = pipe->x;
+        int16_t pipe_x_right = pipe->x + pipe->width - 1;
 
-        bool horizontal_overlap = ((bird_x + BIRD_WIDTH - 1 > pipe->x) &&
-                                   (bird_x < pipe->x + pipe->width));
+        bool horizontal_overlap =
+            (bird_x_right >= pipe_x_left) && (bird_x_left <= pipe_x_right);
         if (!horizontal_overlap) { continue; }
 
-        bool hit_top = bird_y < pipe->gap_y;
-        bool hit_bottom =
-            (bird_y + BIRD_HEIGHT) >= (pipe->gap_y + pipe->gap_height);
+        bool hit_top = (bird_y_top < pipe->gap_y);
+        bool hit_bottom = (bird_y_bottom >= pipe->gap_y + pipe->gap_height);
 
         if (hit_top || hit_bottom) { return true; }
     }

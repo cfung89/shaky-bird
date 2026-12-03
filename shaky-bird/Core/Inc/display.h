@@ -25,6 +25,9 @@ typedef struct {
     uint8_t previous_frame[DISPLAY_ROWS][DISPLAY_COLS];
     uint8_t current_frame[DISPLAY_ROWS][DISPLAY_COLS];
 
+    uint16_t frame_start_row;
+    uint16_t frame_start_col;
+
     // Terminal dimensions
     uint16_t term_rows;
     uint16_t term_cols;
@@ -77,6 +80,8 @@ extern const char *const ASSET_PAUSED[ASSET_PAUSED_ROWS];
 
 /* ANSI escape codes */
 #define DISPLAY_CLEAR "\033[2J\033[H\033[?25l"
+#define DISPLAY_GET_TERM_SIZE "\033[999;999H\033[6n"
+#define DISPLAY_GET_TERM_SIZE_LEN 20
 
 /* Display functions */
 void display_start(UART_HandleTypeDef *huart);

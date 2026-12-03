@@ -6,14 +6,15 @@
 #include <stdint.h>
 
 #include "display.h"
+#include "audio.h"
 #include "game_logic.h"
 #include "stm32l4xx_hal_def.h"
 #include "utils.h"
 
 #define SCORE_STR_LEN 16
-#define write_score_str(score, score_str, score_str_len)                       \
-    snprintf(score_str, score_str_len, "[ %04u ]",                             \
-             (unsigned int)(score % 10000))
+#define write_score_str(score, score_str, score_str_len, prefix, suffix)       \
+    snprintf(score_str, score_str_len, "%s%04u%s", prefix,                     \
+             (unsigned int)(score % 10000), suffix)
 
 static sb_error_t render();
 static sb_error_t render_cmd(const char *cmd);
@@ -28,7 +29,7 @@ static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
 static void draw_string(const char *const str, uint16_t len, uint16_t start_row,
                         uint16_t start_col);
 static void draw_pipes(void);
-static sb_error_t terminal_get_size(uint16_t *rows_out, uint16_t *cols_out);
+static sb_error_t terminal_get_size(void);
 
 // clang-format off
 const char *const ASSET_GAME_OVER[ASSET_GAME_OVER_ROWS] = {
@@ -70,6 +71,16 @@ void display_start(UART_HandleTypeDef *huart) {
     game_mode_t prev_mode = (game_mode_t)-1;
     sb_error_t err = SB_OK;
 
+    sb_error_t term_err = terminal_get_size();
+    if (term_err != SB_OK) { error_callback(term_err); }
+    if (display.term_rows < DISPLAY_ROWS || display.term_cols < DISPLAY_COLS) {
+        error_callback(SB_DISPLAY_ERROR);
+    }
+    display.frame_start_row =
+        (uint16_t)((display.term_rows - DISPLAY_ROWS) / 2);
+    display.frame_start_col =
+        (uint16_t)((display.term_cols - DISPLAY_COLS) / 2);
+
     // Clear screen
     memset(display.previous_frame, ' ', sizeof(display.previous_frame));
     memset(display.current_frame, ' ', sizeof(display.current_frame));
@@ -86,6 +97,7 @@ void display_start(UART_HandleTypeDef *huart) {
 
         bool mode_changed = (game_state.mode != prev_mode);
         if (!mode_changed && game_state.mode != GAME_MODE_PLAYING) { continue; }
+        if (game_state.mode == GAME_MODE_GAME_OVER) { play_sound(AUDIO_FAIL); }
         if (mode_changed) {
             render_cmd(DISPLAY_CLEAR);
             memset(display.previous_frame, ' ', sizeof(display.previous_frame));
@@ -130,7 +142,8 @@ static sb_error_t render() {
 
             // Update cursor
             int n = snprintf(&buf[len], sizeof(buf) - len, "\033[%u;%uH",
-                             (unsigned int)(r + 1), (unsigned int)(c + 1));
+                             (unsigned int)(r + 1 + display.frame_start_row),
+                             (unsigned int)(c + 1 + display.frame_start_col));
             if (n > 0) { len += (uint16_t)n; }
 
             // While the next characters are different, change all of them
@@ -180,7 +193,8 @@ static sb_error_t draw_menu(void) {
     sb_error_t err = SB_OK;
 
     char score_str[SCORE_STR_LEN];
-    int len = write_score_str(game_state.high_score, score_str, SCORE_STR_LEN);
+    int len = write_score_str(game_state.high_score, score_str, SCORE_STR_LEN,
+                              "[ ", " ]");
     if (len <= 0) { err = SB_DISPLAY_ERROR; }
 
     memset(display.current_frame, ' ', sizeof(display.current_frame));
@@ -204,7 +218,8 @@ static sb_error_t draw_gameplay(void) {
                (int16_t)game_state.player.y, game_state.player.x);
 
     char score_str[SCORE_STR_LEN];
-    int score_len = write_score_str(game_state.score, score_str, SCORE_STR_LEN);
+    int score_len = write_score_str(game_state.score, score_str, SCORE_STR_LEN,
+                                    "SCORE: ", "");
     if (score_len <= 0) { return SB_DISPLAY_ERROR; }
     draw_string(score_str, score_len, 1, 2);
     return SB_OK;
@@ -214,13 +229,13 @@ static sb_error_t draw_paused(void) {
     sb_error_t err = SB_OK;
 
     char current_score_str[SCORE_STR_LEN];
-    int current_score_len =
-        write_score_str(game_state.score, current_score_str, SCORE_STR_LEN);
+    int current_score_len = write_score_str(game_state.score, current_score_str,
+                                            SCORE_STR_LEN, "[ ", " ]");
     if (current_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
     char high_score_str[SCORE_STR_LEN];
-    int high_score_len =
-        write_score_str(game_state.high_score, high_score_str, SCORE_STR_LEN);
+    int high_score_len = write_score_str(game_state.high_score, high_score_str,
+                                         SCORE_STR_LEN, "[ ", " ]");
     if (high_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
     memset(&display.current_frame[9][30], ' ', 60);
@@ -231,7 +246,6 @@ static sb_error_t draw_paused(void) {
     draw_string(DISPLAY_HIGH_SCORE_STR, DISPLAY_HIGH_SCORE_LEN, 22, 55);
     draw_string(high_score_str, high_score_len, 23, 56);
     draw_string(DISPLAY_PLAY_AGAIN_STR, DISPLAY_PLAY_AGAIN_LEN, 28, 43);
-
     return err;
 }
 
@@ -239,13 +253,13 @@ static sb_error_t draw_gameover(void) {
     sb_error_t err = SB_OK;
 
     char final_score_str[SCORE_STR_LEN];
-    int final_score_len =
-        write_score_str(game_state.score, final_score_str, SCORE_STR_LEN);
+    int final_score_len = write_score_str(game_state.score, final_score_str,
+                                          SCORE_STR_LEN, "[ ", " ]");
     if (final_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
     char high_score_str[SCORE_STR_LEN];
-    int high_score_len =
-        write_score_str(game_state.high_score, high_score_str, SCORE_STR_LEN);
+    int high_score_len = write_score_str(game_state.high_score, high_score_str,
+                                         SCORE_STR_LEN, "[ ", " ]");
     if (high_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
     memset(display.current_frame, ' ', sizeof(display.current_frame));
@@ -318,26 +332,83 @@ static void draw_pipes(void) {
         int16_t gap_h = pipes[p].gap_height;
         uint8_t width = pipes[p].width;
 
+        if (px + width <= 0 || px >= DISPLAY_COLS) { continue; }
+
         for (int16_t row = 1; row < DISPLAY_ROWS - 1; row++) {
-            if (row >= gap_y && row <= gap_y + gap_h) { continue; }
+            if (row >= gap_y && row < gap_y + gap_h) { continue; }
+
+            // Fallback for pipes whose width is less than 4
             if (width < 4) {
                 for (int16_t col = px; col < px + width; col++) {
-                    display.current_frame[row][col] = '#';
+                    if (col >= 0 && col < DISPLAY_COLS) {
+                        display.current_frame[row][col] = '#';
+                    }
                 }
                 continue;
             }
-            if (row == gap_y - 1 || row == gap_y + gap_h + 1) {
-                display.current_frame[row][px] = '[';
-                display.current_frame[row][px + 1] = '#';
-                display.current_frame[row][px + width - 2] = '#';
-                display.current_frame[row][px + width - 1] = ']';
-            } else {
-                display.current_frame[row][px + 1] = '|';
-                display.current_frame[row][px + width - 2] = '|';
+
+            bool is_pipe_lip = row == gap_y - 1 || row == gap_y + gap_h;
+
+            if (px >= 0 && px < DISPLAY_COLS) {
+                display.current_frame[row][px] = (is_pipe_lip) ? '[' : ' ';
             }
+            if (px + 1 >= 0 && px + 1 < DISPLAY_COLS) {
+                display.current_frame[row][px + 1] = (is_pipe_lip) ? '#' : '|';
+            }
+            if (px + width - 2 >= 0 && px + width - 2 < DISPLAY_COLS) {
+                display.current_frame[row][px + width - 2] =
+                    (is_pipe_lip) ? '#' : '|';
+            }
+            if (px + width - 1 >= 0 && px + width - 1 < DISPLAY_COLS) {
+                display.current_frame[row][px + width - 1] =
+                    (is_pipe_lip) ? ']' : ' ';
+            }
+
             for (int16_t col = px + 2; col < px + width - 2; col++) {
-                display.current_frame[row][col] = '#';
+                if (col >= 0 && col < DISPLAY_COLS) {
+                    display.current_frame[row][col] = '#';
+                }
             }
         }
+    }
+}
+
+static sb_error_t terminal_get_size(void) {
+    for (;;) {
+        // Flush bytes in UART RX
+        uint8_t dummy;
+        while (HAL_UART_Receive(display.bus, &dummy, 1, 0) == HAL_OK) {}
+
+        HAL_StatusTypeDef status = HAL_UART_Transmit(
+            display.bus, (const uint8_t *)DISPLAY_GET_TERM_SIZE,
+            DISPLAY_GET_TERM_SIZE_LEN, UART_TIMEOUT);
+        if (status != HAL_OK) {
+            osDelay(100);
+            continue;
+        }
+
+        uint8_t rx_buf[32] = {0};
+        uint8_t idx = 0;
+        uint32_t start_tick = HAL_GetTick();
+        while ((HAL_GetTick() - start_tick) < 200 && idx < sizeof(rx_buf) - 1) {
+            uint8_t ch;
+            if (HAL_UART_Receive(display.bus, &ch, 1, 10) == HAL_OK) {
+                rx_buf[idx++] = ch;
+                if (ch == 'R') { break; }
+            }
+        }
+        rx_buf[idx] = '\0';
+
+        char *esc = strchr((char *)rx_buf, '\033');
+        if (esc != NULL) {
+            unsigned int r = 0, c = 0;
+            if (sscanf(esc, "\033[%u;%uR", &r, &c) == 2 && r > 0 && c > 0) {
+                display.term_rows = (uint16_t)r;
+                display.term_cols = (uint16_t)c;
+                return SB_OK;
+            }
+        }
+
+        osDelay(100);
     }
 }
