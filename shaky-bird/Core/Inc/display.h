@@ -19,11 +19,31 @@ extern "C" {
 
 #define UART_TIMEOUT 50
 
+typedef enum {
+    COLOUR_INVALID = -1,
+    COLOUR_TERM_DEFAULT = 0,
+    COLOUR_BLACK,
+    COLOUR_RED,
+    COLOUR_GREEN,
+    COLOUR_YELLOW,
+    COLOUR_BLUE,
+    COLOUR_MAGENTA,
+    COLOUR_CYAN,
+    COLOUR_WHITE,
+    COLOUR_DEFAULT,
+} colour_t;
+
+typedef struct {
+    uint8_t ch;  // Character
+    colour_t fg; // foreground
+    colour_t bg; // background
+} cell_t;
+
 typedef struct {
     UART_HandleTypeDef *bus;
 
-    uint8_t previous_frame[DISPLAY_ROWS][DISPLAY_COLS];
-    uint8_t current_frame[DISPLAY_ROWS][DISPLAY_COLS];
+    cell_t previous_frame[DISPLAY_ROWS][DISPLAY_COLS];
+    cell_t current_frame[DISPLAY_ROWS][DISPLAY_COLS];
 
     uint16_t frame_start_row;
     uint16_t frame_start_col;

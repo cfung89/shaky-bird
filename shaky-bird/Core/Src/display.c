@@ -15,21 +15,33 @@
 #define write_score_str(score, score_str, score_str_len, prefix, suffix)       \
     snprintf(score_str, score_str_len, "%s%04u%s", prefix,                     \
              (unsigned int)(score % 10000), suffix)
+#define clear_frame(frame)                                                     \
+    fill_rect(frame, 0, 0, DISPLAY_ROWS, DISPLAY_COLS, ' ', COLOUR_DEFAULT,    \
+              COLOUR_DEFAULT)
+#define draw_arena_border()                                                    \
+    draw_border(0, 0, DISPLAY_ROWS, DISPLAY_COLS, COLOUR_CYAN,                 \
+                COLOUR_TERM_DEFAULT)
 
-static sb_error_t render();
+static sb_error_t render(void);
 static sb_error_t render_cmd(const char *cmd);
 static sb_error_t draw_menu(void);
 static sb_error_t draw_gameplay(void);
 static sb_error_t draw_gameover(void);
 static sb_error_t draw_paused(void);
 static sb_error_t draw_border(uint16_t row_start, uint16_t col_start,
-                              uint16_t rows, uint16_t cols);
+                              uint16_t height, uint16_t width, colour_t fg,
+                              colour_t bg);
 static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
                        uint16_t start_row, uint16_t start_col);
 static void draw_string(const char *const str, uint16_t len, uint16_t start_row,
                         uint16_t start_col);
 static void draw_pipes(void);
 static sb_error_t terminal_get_size(void);
+static inline uint8_t colour_to_fg_ansi(colour_t c, bool bright);
+static inline uint8_t colour_to_bg_ansi(colour_t c, bool bright);
+static void fill_rect(cell_t frame[DISPLAY_ROWS][DISPLAY_COLS],
+                      uint16_t row_start, uint16_t col_start, uint16_t height,
+                      uint16_t width, char ch, colour_t fg, colour_t bg);
 
 // clang-format off
 const char *const ASSET_GAME_OVER[ASSET_GAME_OVER_ROWS] = {
@@ -83,8 +95,8 @@ void display_start(UART_HandleTypeDef *huart) {
         (uint16_t)((display.term_cols - DISPLAY_COLS) / 2);
 
     // Clear screen
-    memset(display.previous_frame, ' ', sizeof(display.previous_frame));
-    memset(display.current_frame, ' ', sizeof(display.current_frame));
+    clear_frame(display.previous_frame);
+    clear_frame(display.current_frame);
     render_cmd(DISPLAY_CLEAR);
 
     for (;;) {
@@ -111,7 +123,7 @@ void display_start(UART_HandleTypeDef *huart) {
                 play_sound(AUDIO_FAIL);
             }
             render_cmd(DISPLAY_CLEAR);
-            memset(display.previous_frame, ' ', sizeof(display.previous_frame));
+            clear_frame(display.previous_frame);
         }
 
         switch (game_state.mode) {
@@ -140,15 +152,32 @@ void display_start(UART_HandleTypeDef *huart) {
     }
 }
 
-static sb_error_t render() {
+static sb_error_t render(void) {
     sb_error_t err = SB_OK;
     char buf[512];
     uint16_t len = 0;
 
+    colour_t active_fg = COLOUR_INVALID;
+    colour_t active_bg = COLOUR_INVALID;
+
     for (uint16_t r = 0; r < DISPLAY_ROWS; r++) {
         for (uint16_t c = 0; c < DISPLAY_COLS; c++) {
-            if (display.current_frame[r][c] == display.previous_frame[r][c]) {
+            cell_t *curr = &display.current_frame[r][c];
+            cell_t *prev = &display.previous_frame[r][c];
+
+            // Skip identical cells
+            if (curr->ch == prev->ch && curr->fg == prev->fg &&
+                curr->bg == prev->bg) {
                 continue;
+            }
+
+            // Flush buf
+            if (len >= sizeof(buf) - 64) {
+                if (HAL_UART_Transmit(display.bus, (const uint8_t *)buf, len,
+                                      UART_TIMEOUT) != HAL_OK) {
+                    err = SB_DISPLAY_ERROR;
+                }
+                len = 0;
             }
 
             // Update cursor
@@ -157,19 +186,44 @@ static sb_error_t render() {
                              (unsigned int)(c + 1 + display.frame_start_col));
             if (n > 0) { len += (uint16_t)n; }
 
-            // While the next characters are different, change all of them
-            // at once.
-            while (c < DISPLAY_COLS && display.current_frame[r][c] !=
-                                           display.previous_frame[r][c]) {
-                buf[len++] = display.current_frame[r][c];
-                c++;
+            // Stream all contiguous modified cells on this row
+            while (c < DISPLAY_COLS) {
+                curr = &display.current_frame[r][c];
+                prev = &display.previous_frame[r][c];
 
+                if (curr->ch == prev->ch && curr->fg == prev->fg &&
+                    curr->bg == prev->bg) {
+                    break;
+                }
+
+                // Flush buffer early if running low on space
                 if (len >= sizeof(buf) - 32) {
-                    HAL_StatusTypeDef status = HAL_UART_Transmit(
-                        display.bus, (const uint8_t *)buf, len, UART_TIMEOUT);
-                    err = (status == HAL_OK) ? err : SB_DISPLAY_ERROR;
+                    if (HAL_UART_Transmit(display.bus, (const uint8_t *)buf,
+                                          len, UART_TIMEOUT) != HAL_OK) {
+                        err = SB_DISPLAY_ERROR;
+                    }
                     len = 0;
                 }
+
+                // Update foreground colour if changed
+                if (curr->fg != active_fg) {
+                    active_fg = curr->fg;
+                    n = snprintf(&buf[len], sizeof(buf) - len, "\033[%um",
+                                 colour_to_fg_ansi(active_fg, false));
+                    if (n > 0) { len += (uint16_t)n; }
+                }
+
+                // Update background color if changed
+                if (curr->bg != active_bg) {
+                    active_bg = curr->bg;
+                    n = snprintf(&buf[len], sizeof(buf) - len, "\033[%um",
+                                 colour_to_bg_ansi(active_bg, false));
+                    if (n > 0) { len += (uint16_t)n; }
+                }
+
+                // Write character glyph
+                buf[len++] = curr->ch;
+                c++;
             }
             c--;
         }
@@ -208,8 +262,8 @@ static sb_error_t draw_menu(void) {
                               "[ ", " ]");
     if (len <= 0) { err = SB_DISPLAY_ERROR; }
 
-    memset(display.current_frame, ' ', sizeof(display.current_frame));
-    draw_border(0, 0, DISPLAY_ROWS, DISPLAY_COLS);
+    clear_frame(display.current_frame);
+    draw_arena_border();
     draw_asset(ASSET_SHAKY_BIRD, ASSET_SHAKY_BIRD_ROWS, ASSET_SHAKY_BIRD_COLS,
                13, 20);
     draw_string(DISPLAY_HIGH_SCORE_STR, DISPLAY_HIGH_SCORE_LEN, 24, 55);
@@ -222,8 +276,8 @@ static sb_error_t draw_menu(void) {
 }
 
 static sb_error_t draw_gameplay(void) {
-    memset(display.current_frame, ' ', sizeof(display.current_frame));
-    draw_border(0, 0, DISPLAY_ROWS, DISPLAY_COLS);
+    clear_frame(display.current_frame);
+    draw_arena_border();
     draw_pipes();
     draw_asset(ASSET_BIRD, ASSET_BIRD_ROWS, ASSET_BIRD_COLS,
                (int16_t)game_state.player.y, game_state.player.x);
@@ -232,7 +286,7 @@ static sb_error_t draw_gameplay(void) {
     int score_len = write_score_str(game_state.score, score_str, SCORE_STR_LEN,
                                     "SCORE: ", "");
     if (score_len <= 0) { return SB_DISPLAY_ERROR; }
-    draw_border(0, 0, 3, 15);
+    draw_border(0, 0, 3, 15, COLOUR_CYAN, COLOUR_TERM_DEFAULT);
     draw_string(score_str, score_len, 1, 2);
     return SB_OK;
 }
@@ -250,10 +304,9 @@ static sb_error_t draw_paused(void) {
                                          SCORE_STR_LEN, "[ ", " ]");
     if (high_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
-    for (int r = 8; r < 8 + 24; r++) {
-        memset(&display.current_frame[r][29], ' ', 60);
-    }
-    draw_border(8, 29, 24, 62);
+    fill_rect(display.current_frame, 8, 29, 24, 60, ' ', COLOUR_TERM_DEFAULT,
+              COLOUR_TERM_DEFAULT);
+    draw_border(8, 29, 24, 62, COLOUR_CYAN, COLOUR_TERM_DEFAULT);
     draw_asset(ASSET_PAUSED, ASSET_PAUSED_ROWS, ASSET_PAUSED_COLS, 11, 36);
     draw_string(DISPLAY_CURRENT_SCORE_STR, DISPLAY_CURRENT_SCORE_LEN, 19, 53);
     draw_string(current_score_str, current_score_len, 20, 56);
@@ -276,8 +329,8 @@ static sb_error_t draw_gameover(void) {
                                          SCORE_STR_LEN, "[ ", " ]");
     if (high_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
-    memset(display.current_frame, ' ', sizeof(display.current_frame));
-    draw_border(0, 0, DISPLAY_ROWS, DISPLAY_COLS);
+    clear_frame(display.current_frame);
+    draw_arena_border();
     draw_asset(ASSET_GAME_OVER, ASSET_GAME_OVER_ROWS, ASSET_GAME_OVER_COLS, 13,
                23);
     draw_string(DISPLAY_FINAL_SCORE_STR, DISPLAY_FINAL_SCORE_LEN, 21, 54);
@@ -289,7 +342,8 @@ static sb_error_t draw_gameover(void) {
 }
 
 static sb_error_t draw_border(uint16_t row_start, uint16_t col_start,
-                              uint16_t height, uint16_t width) {
+                              uint16_t height, uint16_t width, colour_t fg,
+                              colour_t bg) {
     if (height < 2 || width < 2) { return SB_DISPLAY_ERROR; }
     if (row_start + height > DISPLAY_ROWS || col_start + width > DISPLAY_COLS) {
         return SB_DISPLAY_ERROR;
@@ -300,21 +354,42 @@ static sb_error_t draw_border(uint16_t row_start, uint16_t col_start,
 
     // Horizontal edges
     for (uint16_t c = col_start + 1; c < col_end; ++c) {
-        display.current_frame[row_start][c] = '-';
-        display.current_frame[row_end][c] = '-';
+        display.current_frame[row_start][c].ch = '-';
+        display.current_frame[row_start][c].fg = fg;
+        display.current_frame[row_start][c].bg = bg;
+
+        display.current_frame[row_end][c].ch = '-';
+        display.current_frame[row_end][c].fg = fg;
+        display.current_frame[row_end][c].bg = bg;
     }
 
     // Vertical edges
     for (uint16_t r = row_start + 1; r < row_end; ++r) {
-        display.current_frame[r][col_start] = '|';
-        display.current_frame[r][col_end] = '|';
+        display.current_frame[r][col_start].ch = '|';
+        display.current_frame[r][col_start].fg = fg;
+        display.current_frame[r][col_start].bg = bg;
+
+        display.current_frame[r][col_end].ch = '|';
+        display.current_frame[r][col_end].fg = fg;
+        display.current_frame[r][col_end].bg = bg;
     }
 
     // Four corners
-    display.current_frame[row_start][col_start] = '+';
-    display.current_frame[row_start][col_end] = '+';
-    display.current_frame[row_end][col_start] = '+';
-    display.current_frame[row_end][col_end] = '+';
+    display.current_frame[row_start][col_start].ch = '+';
+    display.current_frame[row_start][col_start].fg = fg;
+    display.current_frame[row_start][col_start].bg = bg;
+
+    display.current_frame[row_start][col_end].ch = '+';
+    display.current_frame[row_start][col_end].fg = fg;
+    display.current_frame[row_start][col_end].bg = bg;
+
+    display.current_frame[row_end][col_start].ch = '+';
+    display.current_frame[row_end][col_start].fg = fg;
+    display.current_frame[row_end][col_start].bg = bg;
+
+    display.current_frame[row_end][col_end].ch = '+';
+    display.current_frame[row_end][col_end].fg = fg;
+    display.current_frame[row_end][col_end].bg = bg;
 
     return SB_OK;
 }
@@ -332,7 +407,11 @@ static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
             if (x >= DISPLAY_COLS - 1) { break; }
             char ch = asset[r][c];
             if (ch == '\0') { break; }
-            if (ch != ' ') { display.current_frame[y][x] = ch; }
+            if (ch != ' ') {
+                display.current_frame[y][x].ch = ch;
+                display.current_frame[y][x].fg = COLOUR_TERM_DEFAULT;
+                display.current_frame[y][x].bg = COLOUR_TERM_DEFAULT;
+            }
         }
     }
 }
@@ -346,12 +425,29 @@ static void draw_string(const char *const str, uint16_t len, uint16_t start_row,
     for (uint16_t c = 0; c < len; c++) {
         uint16_t x = start_col + c;
         if (x >= DISPLAY_COLS - 1) break;
-        display.current_frame[start_row][x] = str[c];
+        display.current_frame[start_row][x].ch = str[c];
+        display.current_frame[start_row][x].fg = COLOUR_TERM_DEFAULT;
+        display.current_frame[start_row][x].bg = COLOUR_TERM_DEFAULT;
     }
 }
 
 static void draw_pipes(void) {
     const pipe_t *pipes = game_state.pipes;
+
+    const cell_t c_lip_bracket = {
+        .ch = '[', .fg = COLOUR_WHITE, .bg = COLOUR_GREEN};
+    const cell_t c_lip_close = {
+        .ch = ']', .fg = COLOUR_WHITE, .bg = COLOUR_GREEN};
+    const cell_t c_lip_fill = {
+        .ch = '@', .fg = COLOUR_GREEN, .bg = COLOUR_GREEN};
+
+    const cell_t c_shaft_edge = {
+        .ch = '|', .fg = COLOUR_GREEN, .bg = COLOUR_DEFAULT};
+    const cell_t c_shaft_fill = {
+        .ch = '@', .fg = COLOUR_GREEN, .bg = COLOUR_DEFAULT};
+    const cell_t c_empty = {
+        .ch = ' ', .fg = COLOUR_DEFAULT, .bg = COLOUR_DEFAULT};
+
     for (uint8_t p = 0; p < game_state.num_pipes; p++) {
         int16_t px = pipes[p].x;
         int16_t gap_y = pipes[p].gap_y;
@@ -367,7 +463,7 @@ static void draw_pipes(void) {
             if (width < 4) {
                 for (int16_t col = px; col < px + width; col++) {
                     if (col >= 0 && col < DISPLAY_COLS) {
-                        display.current_frame[row][col] = '@';
+                        display.current_frame[row][col] = c_shaft_fill;
                     }
                 }
                 continue;
@@ -376,23 +472,26 @@ static void draw_pipes(void) {
             bool is_pipe_lip = row == gap_y - 1 || row == gap_y + gap_h;
 
             if (px >= 0 && px < DISPLAY_COLS) {
-                display.current_frame[row][px] = (is_pipe_lip) ? '[' : ' ';
+                display.current_frame[row][px] =
+                    is_pipe_lip ? c_lip_bracket : c_empty;
             }
             if (px + 1 >= 0 && px + 1 < DISPLAY_COLS) {
-                display.current_frame[row][px + 1] = (is_pipe_lip) ? '@' : '|';
+                display.current_frame[row][px + 1] =
+                    is_pipe_lip ? c_lip_fill : c_shaft_edge;
             }
             if (px + width - 2 >= 0 && px + width - 2 < DISPLAY_COLS) {
                 display.current_frame[row][px + width - 2] =
-                    (is_pipe_lip) ? '@' : '|';
+                    is_pipe_lip ? c_lip_fill : c_shaft_edge;
             }
             if (px + width - 1 >= 0 && px + width - 1 < DISPLAY_COLS) {
                 display.current_frame[row][px + width - 1] =
-                    (is_pipe_lip) ? ']' : ' ';
+                    is_pipe_lip ? c_lip_close : c_empty;
             }
 
             for (int16_t col = px + 2; col < px + width - 2; col++) {
                 if (col >= 0 && col < DISPLAY_COLS) {
-                    display.current_frame[row][col] = '@';
+                    display.current_frame[row][col] =
+                        is_pipe_lip ? c_lip_fill : c_shaft_fill;
                 }
             }
         }
@@ -436,5 +535,34 @@ static sb_error_t terminal_get_size(void) {
         }
 
         osDelay(100);
+    }
+}
+
+static inline uint8_t colour_to_fg_ansi(colour_t c, bool bright) {
+    if (c == COLOUR_TERM_DEFAULT) return 39; // \033[39m
+    return (bright ? 90 : 30) + (uint8_t)c - 1;
+}
+
+static inline uint8_t colour_to_bg_ansi(colour_t c, bool bright) {
+    if (c == COLOUR_TERM_DEFAULT) return 49; // \033[49m
+    return (bright ? 100 : 40) + (uint8_t)c - 1;
+}
+
+static void fill_rect(cell_t frame[DISPLAY_ROWS][DISPLAY_COLS],
+                      uint16_t row_start, uint16_t col_start, uint16_t height,
+                      uint16_t width, char ch, colour_t fg, colour_t bg) {
+    if (row_start >= DISPLAY_ROWS || col_start >= DISPLAY_COLS) return;
+
+    uint16_t r_end = (row_start + height > DISPLAY_ROWS) ? DISPLAY_ROWS
+                                                         : (row_start + height);
+    uint16_t c_end =
+        (col_start + width > DISPLAY_COLS) ? DISPLAY_COLS : (col_start + width);
+
+    cell_t cell = {.ch = ch, .fg = fg, .bg = bg};
+
+    for (uint16_t r = row_start; r < r_end; r++) {
+        for (uint16_t c = col_start; c < c_end; c++) {
+            frame[r][c] = cell;
+        }
     }
 }
