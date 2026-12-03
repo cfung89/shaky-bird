@@ -6,6 +6,10 @@
 #include "sensor.h"
 #include "utils.h"
 
+#define FLICK_THRESHOLD_HIGH 1450
+#define FLICK_THRESHOLD_RESET 1100
+#define FLICK_COOLDOWN_MS 220
+
 QueueHandle_t sensor_queue = NULL;
 
 void poll_sensor(void) {
@@ -45,15 +49,20 @@ void poll_sensor(void) {
     }
 }
 
-bool detect_flick(int16_t z) { // getting value from sample.z
+bool detect_flick(int16_t z) {
     static bool ready = true;
-    if (ready && z >= 1450) { // look at google docs for testing
+    static uint32_t last_flick_tick = 0;
+    uint32_t now = HAL_GetTick();
+    if ((now - last_flick_tick) < FLICK_COOLDOWN_MS) { return false; }
+
+    if (ready && (z >= FLICK_THRESHOLD_HIGH)) {
         ready = false;
-        return true; // one flick
+        last_flick_tick = now;
+        return true; // Valid single flick
     }
-    if (z < 1100) { // look at google docs for testing
-        ready = true;
-    }
+
+    if (!ready && (z < FLICK_THRESHOLD_RESET)) { ready = true; }
+
     return false;
 }
 

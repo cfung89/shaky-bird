@@ -87,18 +87,28 @@ void display_start(UART_HandleTypeDef *huart) {
     render_cmd(DISPLAY_CLEAR);
 
     for (;;) {
-        if (game_state.mode == GAME_MODE_PLAYING) {
-            osDelay(1);
-        } else {
-            osDelay(100);
-        }
+        osDelay(1);
 
         read_game_state(&game_state);
 
         bool mode_changed = (game_state.mode != prev_mode);
         if (!mode_changed && game_state.mode != GAME_MODE_PLAYING) { continue; }
-        if (game_state.mode == GAME_MODE_GAME_OVER) { play_sound(AUDIO_FAIL); }
         if (mode_changed) {
+            if (game_state.mode == GAME_MODE_GAME_OVER) {
+                err = draw_gameplay();
+                if (err != SB_OK) {
+                    error_callback(err);
+                    err = SB_OK;
+                }
+
+                err = render();
+                if (err != SB_OK) {
+                    error_callback(err);
+                    err = SB_OK;
+                }
+
+                play_sound(AUDIO_FAIL);
+            }
             render_cmd(DISPLAY_CLEAR);
             memset(display.previous_frame, ' ', sizeof(display.previous_frame));
         }
