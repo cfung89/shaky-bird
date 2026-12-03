@@ -6,6 +6,9 @@ pkgs.mkShell {
     stlink
     openocd
     minicom
+    (pkgs.python3.withPackages (ps: with ps; [
+      pyserial
+    ]))
   ];
 
   shellHook = ''

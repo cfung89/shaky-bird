@@ -75,6 +75,7 @@ void display_start(UART_HandleTypeDef *huart) {
     if (term_err != SB_OK) { error_callback(term_err); }
     if (display.term_rows < DISPLAY_ROWS || display.term_cols < DISPLAY_COLS) {
         error_callback(SB_DISPLAY_ERROR);
+        return;
     }
     display.frame_start_row =
         (uint16_t)((display.term_rows - DISPLAY_ROWS) / 2);
@@ -231,6 +232,7 @@ static sb_error_t draw_gameplay(void) {
     int score_len = write_score_str(game_state.score, score_str, SCORE_STR_LEN,
                                     "SCORE: ", "");
     if (score_len <= 0) { return SB_DISPLAY_ERROR; }
+    draw_border(0, 0, 3, 15);
     draw_string(score_str, score_len, 1, 2);
     return SB_OK;
 }
