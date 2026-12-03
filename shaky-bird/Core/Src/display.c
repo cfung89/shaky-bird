@@ -248,14 +248,16 @@ static sb_error_t draw_paused(void) {
                                          SCORE_STR_LEN, "[ ", " ]");
     if (high_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
-    memset(&display.current_frame[9][30], ' ', 60);
+    for (int r = 8; r < 8 + 24; r++) {
+        memset(&display.current_frame[r][29], ' ', 60);
+    }
     draw_border(8, 29, 24, 62);
     draw_asset(ASSET_PAUSED, ASSET_PAUSED_ROWS, ASSET_PAUSED_COLS, 11, 36);
     draw_string(DISPLAY_CURRENT_SCORE_STR, DISPLAY_CURRENT_SCORE_LEN, 19, 53);
-    draw_string(current_score_str, current_score_len, 22, 56);
+    draw_string(current_score_str, current_score_len, 20, 56);
     draw_string(DISPLAY_HIGH_SCORE_STR, DISPLAY_HIGH_SCORE_LEN, 22, 55);
     draw_string(high_score_str, high_score_len, 23, 56);
-    draw_string(DISPLAY_PLAY_AGAIN_STR, DISPLAY_PLAY_AGAIN_LEN, 28, 43);
+    draw_string(DISPLAY_CONTINUE_STR, DISPLAY_CONTINUE_LEN, 28, 43);
     return err;
 }
 
@@ -285,38 +287,50 @@ static sb_error_t draw_gameover(void) {
 }
 
 static sb_error_t draw_border(uint16_t row_start, uint16_t col_start,
-                              uint16_t rows, uint16_t cols) {
-    if (row_start < 0 || col_start < 0) { return SB_DISPLAY_ERROR; }
-    for (uint16_t c = 1; c < cols - 1; ++c) {
+                              uint16_t height, uint16_t width) {
+    if (height < 2 || width < 2) { return SB_DISPLAY_ERROR; }
+    if (row_start + height > DISPLAY_ROWS || col_start + width > DISPLAY_COLS) {
+        return SB_DISPLAY_ERROR;
+    }
+
+    uint16_t row_end = row_start + height - 1;
+    uint16_t col_end = col_start + width - 1;
+
+    // Horizontal edges
+    for (uint16_t c = col_start + 1; c < col_end; ++c) {
         display.current_frame[row_start][c] = '-';
-        display.current_frame[rows - 1][c] = '-';
+        display.current_frame[row_end][c] = '-';
     }
-    for (uint16_t r = 1; r < rows - 1; ++r) {
+
+    // Vertical edges
+    for (uint16_t r = row_start + 1; r < row_end; ++r) {
         display.current_frame[r][col_start] = '|';
-        display.current_frame[r][cols - 1] = '|';
+        display.current_frame[r][col_end] = '|';
     }
+
+    // Four corners
     display.current_frame[row_start][col_start] = '+';
-    display.current_frame[row_start][cols - 1] = '+';
-    display.current_frame[rows - 1][col_start] = '+';
-    display.current_frame[rows - 1][cols - 1] = '+';
+    display.current_frame[row_start][col_end] = '+';
+    display.current_frame[row_end][col_start] = '+';
+    display.current_frame[row_end][col_end] = '+';
+
     return SB_OK;
 }
 
 static void draw_asset(const char *const *asset, uint16_t rows, uint16_t cols,
                        uint16_t start_row, uint16_t start_col) {
-    if (start_row < 0 || start_row > DISPLAY_ROWS - 1 || start_col < 0 ||
-        start_col > DISPLAY_COLS - 1) {
-        return;
-    }
+    if (asset == NULL) { return; }
+    if (start_row >= DISPLAY_ROWS || start_col >= DISPLAY_COLS) { return; }
+
     for (uint16_t r = 0; r < rows; r++) {
         uint16_t y = start_row + r;
-        if (y >= DISPLAY_ROWS - 1) break;
+        if (y >= DISPLAY_ROWS - 1) { break; }
         for (uint16_t c = 0; c < cols; c++) {
             uint16_t x = start_col + c;
-            if (x >= DISPLAY_COLS - 1) break;
-            if (asset[r][c] != ' ') {
-                display.current_frame[y][x] = asset[r][c];
-            }
+            if (x >= DISPLAY_COLS - 1) { break; }
+            char ch = asset[r][c];
+            if (ch == '\0') { break; }
+            if (ch != ' ') { display.current_frame[y][x] = ch; }
         }
     }
 }
