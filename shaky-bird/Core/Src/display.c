@@ -400,47 +400,42 @@ static void draw_pipes(void) {
 }
 
 static sb_error_t terminal_get_size(void) {
-    if (osMutexWait(game_state_mutexHandle, 100) == osOK) {
-        for (uint8_t i = 0; i < 10; i++) {
-            // Flush bytes in UART RX
-            uint8_t dummy;
-            while (HAL_UART_Receive(display.bus, &dummy, 1, 0) == HAL_OK) {}
+    for (uint8_t i = 0; i < 10; i++) {
+        // Flush bytes in UART RX
+        uint8_t dummy;
+        while (HAL_UART_Receive(display.bus, &dummy, 1, 0) == HAL_OK) {}
 
-            HAL_StatusTypeDef status = HAL_UART_Transmit(
-                display.bus, (const uint8_t *)DISPLAY_GET_TERM_SIZE,
-                DISPLAY_GET_TERM_SIZE_LEN, UART_TIMEOUT);
-            if (status != HAL_OK) {
-                osDelay(100);
-                continue;
-            }
-
-            uint8_t rx_buf[32] = {0};
-            uint8_t idx = 0;
-            uint32_t start_tick = HAL_GetTick();
-            while ((HAL_GetTick() - start_tick) < 200 &&
-                   idx < sizeof(rx_buf) - 1) {
-                uint8_t ch;
-                if (HAL_UART_Receive(display.bus, &ch, 1, 10) == HAL_OK) {
-                    rx_buf[idx++] = ch;
-                    if (ch == 'R') { break; }
-                }
-            }
-            rx_buf[idx] = '\0';
-
-            char *esc = strchr((char *)rx_buf, '\033');
-            if (esc != NULL) {
-                unsigned int r = 0, c = 0;
-                if (sscanf(esc, "\033[%u;%uR", &r, &c) == 2 && r > 0 && c > 0) {
-                    display.term_rows = (uint16_t)r;
-                    display.term_cols = (uint16_t)c;
-                    osMutexRelease(game_state_mutexHandle);
-                    return SB_OK;
-                }
-            }
-
+        HAL_StatusTypeDef status = HAL_UART_Transmit(
+            display.bus, (const uint8_t *)DISPLAY_GET_TERM_SIZE,
+            DISPLAY_GET_TERM_SIZE_LEN, UART_TIMEOUT);
+        if (status != HAL_OK) {
             osDelay(100);
+            continue;
         }
-        osMutexRelease(game_state_mutexHandle);
+
+        uint8_t rx_buf[32] = {0};
+        uint8_t idx = 0;
+        uint32_t start_tick = HAL_GetTick();
+        while ((HAL_GetTick() - start_tick) < 200 && idx < sizeof(rx_buf) - 1) {
+            uint8_t ch;
+            if (HAL_UART_Receive(display.bus, &ch, 1, 10) == HAL_OK) {
+                rx_buf[idx++] = ch;
+                if (ch == 'R') { break; }
+            }
+        }
+        rx_buf[idx] = '\0';
+
+        char *esc = strchr((char *)rx_buf, '\033');
+        if (esc != NULL) {
+            unsigned int r = 0, c = 0;
+            if (sscanf(esc, "\033[%u;%uR", &r, &c) == 2 && r > 0 && c > 0) {
+                display.term_rows = (uint16_t)r;
+                display.term_cols = (uint16_t)c;
+                return SB_OK;
+            }
+        }
+
+        osDelay(100);
     }
     display.term_cols = 0;
     display.term_rows = 0;

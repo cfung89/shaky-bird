@@ -31,7 +31,7 @@
 #define ARENA_TOP_MARGIN 2 // Rows below top border
 #define ARENA_BOTTOM_MARGIN 2
 
-#define MILLISECONDS_PER_FRAME 16
+#define MILLISECONDS_PER_FRAME 8
 
 static void start_new_game(void);
 static void handle_flick(void);
