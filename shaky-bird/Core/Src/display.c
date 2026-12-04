@@ -250,7 +250,7 @@ static sb_error_t draw_paused(void) {
     if (high_score_len <= 0) { err = SB_DISPLAY_ERROR; }
 
     for (int r = 8; r < 8 + 24; r++) {
-        memset(&display.current_frame[r][29], ' ', 60);
+        memset(&display.current_frame[r][29], ' ', 62);
     }
     draw_border(8, 29, 24, 62);
     draw_asset(ASSET_PAUSED, ASSET_PAUSED_ROWS, ASSET_PAUSED_COLS, 11, 36);

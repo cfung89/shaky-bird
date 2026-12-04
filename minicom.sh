@@ -1,3 +1,3 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 minicom -D /dev/ttyACM0 -b 230400
