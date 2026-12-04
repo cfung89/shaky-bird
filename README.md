@@ -1,6 +1,6 @@
 <div>
   <h1 align="center">Shaky Bird</h1>
-  <p align="center">An adaptation of the arcade game Flappy Bird for the STM32 microcontroller with motion controls.</p>
+  <p align="center">Flappy Bird for the STM32 microcontroller with motion controls</p>
 </div>
 
 <br />
@@ -35,12 +35,13 @@ The project includes the implementation of the following features:
 * FreeRTOS OS for threading
 * UART for display
 
-See [./docs/implementation.md](./docs/implementation.md) for a full description of the implementation details and algorithms used.
-See [./docs/architecture.md](./docs/architecture.md) for the project setup via STM32CubeMX.
+See [ARCHITECTURE.md](./docs/ARCHITECTURE.md) for a full description of the implementation details and algorithms used.
+
+See [SETUP.md](./docs/SETUP.md) for the project setup via STM32CubeMX.
 
 ## Installation
 
-See [./docs/build.md](./docs/build.md).
+See [BUILD.md](./docs/BUILD.md).
 
 ## License
 
