@@ -67,7 +67,7 @@ The system currently uses 2 timers.
 ## USART
 
 The system uses Asynchronous USART.
-* Baud rate: `230400 Bits/s`
+* Baud rate: `460800 Bits/s`
 * Word length: `8 Bits (including parity)`
 
 ## LED
