@@ -12,4 +12,4 @@ monitor:
 	pio device monitor
 
 minicom:
-	minicom -D /dev/ttyACM0 -b 230400
+	minicom -D /dev/ttyACM0 -b 460800
