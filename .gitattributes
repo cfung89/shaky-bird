@@ -1,12 +1,15 @@
-# Properly detect languages on Github
+# Properly detect languages on GitHub
 *.h linguist-language=C
 *.inc linguist-language=C
+shaky-bird/Core/Lib/** linguist-vendored
+shaky-bird/Core/Startup/** linguist-vendored
+shaky-bird/Drivers/** linguist-vendored
+shaky-bird/Middlewares/** linguist-vendored
 
-# Normalize EOL for all files that Git considers text files
+# Normalize EOL for text files to LF (Git 2.10+)
 * text=auto eol=lf
 
-# The above only works properly for Git 2.10+, so for older versions
-# we need to manually list the binary files we don't want modified.
+# Binary overrides
 *.icns binary
 *.ico binary
 *.jar binary
